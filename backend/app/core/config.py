@@ -242,5 +242,15 @@ class Settings(BaseSettings):
             query=query,
         ).render_as_string(hide_password=False)
 
+    @property
+    def ASYNC_DATABASE_URL(self) -> str:
+        """Async SQLAlchemy URL (asyncpg / aiosqlite). Used by the app engine."""
+        return self.database_url(async_=True)
+
+    @property
+    def SYNC_DATABASE_URL(self) -> str:
+        """Sync SQLAlchemy URL (psycopg2 / sqlite3). Used by Alembic and sync helpers."""
+        return self.database_url(async_=False)
+
 
 settings = Settings(**profile.settings_overrides())  # type: ignore
