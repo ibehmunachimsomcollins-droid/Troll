@@ -55,7 +55,7 @@ class Settings(BaseSettings):
     POSTGRES_HOST: str = "localhost"
     POSTGRES_PORT: int = 5432
     # Require TLS when connecting to managed PostgreSQL (e.g. Supabase).
-    POSTGRES_SSL_MODE: str = "require"
+    POSTGRES_SSL_MODE: str = "disable"
 
     TOKEN_ENCRYPTION_KEYS: str
 
