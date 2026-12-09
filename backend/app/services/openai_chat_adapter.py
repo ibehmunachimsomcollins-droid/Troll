@@ -216,7 +216,7 @@ class OpenAIChatAdapter:
                 models=[ModelOption(default, default, True)] if default else None,
             )
         if response.status_code in (401, 403):
-            return EngineProbe(installed=True, ready=False, signed_in=False, reason="The endpoint refused the key.")
+            return EngineProbe(installed=True, ready=False, signed_in=False, reason="The endpoint rejected the configured API key (HTTP 401/403). Check the key and endpoint in Settings → Engines.")
         models: list[ModelOption] = []
         if response.status_code == 200:
             try:
