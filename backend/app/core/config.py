@@ -404,6 +404,12 @@ class Settings(BaseSettings):
         )
 
     def _database_url(self, driver: str) -> str:
+        # asyncpg uses ssl; psycopg2/libpq uses sslmode. Keep managed
+        # PostgreSQL connections encrypted, while allowing disable locally.
+        ssl_mode = self.POSTGRES_SSL_MODE.strip().lower()
+        query = {}
+        if ssl_mode and ssl_mode != "disable":
+            query["ssl" if driver.endswith("asyncpg") else "sslmode"] = ssl_mode
         return URL.create(
             driver,
             username=self.POSTGRES_USER,
@@ -411,6 +417,7 @@ class Settings(BaseSettings):
             host=self.POSTGRES_HOST,
             port=self.POSTGRES_PORT,
             database=self.POSTGRES_DB,
+            query=query,
         ).render_as_string(hide_password=False)
 
 
