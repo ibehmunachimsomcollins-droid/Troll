@@ -972,12 +972,12 @@ export function ChatApp() {
 
   // API-key engines do not have an interactive sign-in flow. A rejected key
   // must send the owner to engine configuration, not invite a meaningless sign-in.
-  const signInAction = selectedEngine && !selectedEngine.available && selectedEngine.signed_in === false
+  const signInAction = selectedEngine && selectedEngine.kind !== "api" && !selectedEngine.available && selectedEngine.signed_in === false
     ? {
         label: selectedEngine.kind === "api"
           ? `Fix ${selectedEngine.label} connection`
           : `Sign in to ${selectedEngine.label}`,
-        onClick: () => router.push("/settings/engines/"),
+        onClick: () => window.location.assign("/settings/engines/"),
       }
     : undefined;
 
