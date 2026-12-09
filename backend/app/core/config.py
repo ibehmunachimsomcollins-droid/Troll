@@ -54,6 +54,8 @@ class Settings(BaseSettings):
     POSTGRES_DB: str = "vadoo"
     POSTGRES_HOST: str = "localhost"
     POSTGRES_PORT: int = 5432
+    # Require TLS when connecting to managed PostgreSQL (e.g. Supabase).
+    POSTGRES_SSL_MODE: str = "require"
 
     TOKEN_ENCRYPTION_KEYS: str
 
