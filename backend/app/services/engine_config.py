@@ -7,8 +7,8 @@ every other credential, so no migration is needed and a key never sits in
 plain text in the database. What the API returns about a configuration comes
 from the adapter's `public_config`, which leaves secrets out.
 
-When MODEL_API is set (Render), openai_compat is seeded from NVIDIA Integrate
-defaults if no saved configuration exists yet.
+When MODEL_API is set (Render), it is the authoritative backend credential for
+openai_compat and takes precedence over browser-saved credentials.
 """
 
 import json
