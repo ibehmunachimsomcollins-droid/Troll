@@ -23,7 +23,7 @@ async def ensure_owner_from_env(db: AsyncSession) -> bool:
 
 
 def nvidia_engine_config() -> dict | None:
-    """Return openai_compat config seeded from MODEL_API, or None when unset."""
+    """Return the backend-owned openai_compat config from MODEL_API, or None."""
     key = (settings.MODEL_API or "").strip()
     if not key:
         return None
