@@ -7,8 +7,8 @@ every other credential, so no migration is needed and a key never sits in
 plain text in the database. What the API returns about a configuration comes
 from the adapter's `public_config`, which leaves secrets out.
 
-When MODEL_API is set (Render), openai_compat is seeded from NVIDIA Integrate
-defaults if no saved configuration exists yet.
+When MODEL_API is set (Render), it is the authoritative backend credential for
+openai_compat and takes precedence over browser-saved credentials.
 """
 
 import json
@@ -31,6 +31,15 @@ def _provider(engine_id: str) -> str:
 async def load(db: AsyncSession, owner_id: str, engine_id: str) -> dict | None:
     """The saved configuration, or None when there is none or it cannot be
     read (a key that no longer decrypts reads as no configuration)."""
+    # On hosted deployments, MODEL_API is the backend-owned provider credential.
+    # Prefer it over any older browser-saved credential so a stale/rejected key
+    # cannot shadow the current Render environment configuration.
+    if engine_id == "openai_compat":
+        from app.auth.env_bootstrap import nvidia_engine_config
+
+        seeded = nvidia_engine_config()
+        if seeded:
+            return seeded
     try:
         found = await user_credential_service.get_decrypted(db, owner_id, _provider(engine_id))
     except Exception:  # noqa: BLE001
@@ -42,13 +51,6 @@ async def load(db: AsyncSession, owner_id: str, engine_id: str) -> dict | None:
             value = None
         if isinstance(value, dict):
             return value
-    # Seed OpenAI-compatible engine from MODEL_API (NVIDIA Integrate) when unset.
-    if engine_id == "openai_compat":
-        from app.auth.env_bootstrap import nvidia_engine_config
-
-        seeded = nvidia_engine_config()
-        if seeded:
-            return seeded
     return None
 
 

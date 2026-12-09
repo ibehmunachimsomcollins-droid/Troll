@@ -222,7 +222,7 @@ async def test_probe_lists_models_and_reports_a_refused_key():
     adapter = OpenAIChatAdapter(transport=httpx.MockTransport(lambda r: httpx.Response(401)))
     adapter.config = {"base_url": BASE, "api_key": KEY}
     refused = await adapter.probe()
-    assert not refused.ready and refused.signed_in is False and KEY not in str(refused)
+    assert not refused.ready and refused.signed_in is None and "backend API key" in refused.reason and KEY not in str(refused)
 
     def down(request):
         raise httpx.ConnectError(KEY)

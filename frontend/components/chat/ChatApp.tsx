@@ -970,9 +970,15 @@ export function ChatApp() {
   else if (transcript.runningTurnId !== null && !canMessageDuringRun) blockedReason = "An answer is running…";
   else if (selectedEngine && !selectedEngine.available && !canMessageDuringRun) blockedReason = selectedEngine.reason ?? "This engine is unavailable. Check its settings.";
 
-  // A signed-out engine gets a button to its sign-in; there may be no terminal to use.
-  const signInAction = selectedEngine && !selectedEngine.available && selectedEngine.signed_in === false
-    ? { label: `Sign in to ${selectedEngine.label}`, onClick: () => router.push("/settings/engines/") }
+  // API-key engines do not have an interactive sign-in flow. A rejected key
+  // must send the owner to engine configuration, not invite a meaningless sign-in.
+  const signInAction = selectedEngine && selectedEngine.kind !== "api" && !selectedEngine.available && selectedEngine.signed_in === false
+    ? {
+        label: selectedEngine.kind === "api"
+          ? `Fix ${selectedEngine.label} connection`
+          : `Sign in to ${selectedEngine.label}`,
+        onClick: () => window.location.assign("/settings/engines/"),
+      }
     : undefined;
 
   const imagesAttached = attached.some((file) => file.type.startsWith("image/"));
