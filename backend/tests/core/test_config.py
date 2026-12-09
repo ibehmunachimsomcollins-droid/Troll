@@ -32,3 +32,18 @@ def test_migration_command_accepts_reserved_password(password: str) -> None:
     )
     assert result.returncode == 0, result.stderr
     assert "CREATE TABLE" in result.stdout
+
+
+@pytest.mark.parametrize(
+    "property_name, query_key",
+    [("ASYNC_DATABASE_URL", "ssl"), ("SYNC_DATABASE_URL", "sslmode")],
+)
+def test_postgres_ssl_mode_is_applied_to_each_driver(property_name: str, query_key: str) -> None:
+    config = Settings(POSTGRES_SSL_MODE="require", DATABASE_BACKEND="postgres")
+    assert make_url(getattr(config, property_name)).query[query_key] == "require"
+
+
+def test_postgres_ssl_can_be_disabled_for_local_development() -> None:
+    config = Settings(POSTGRES_SSL_MODE="disable", DATABASE_BACKEND="postgres")
+    assert not make_url(config.ASYNC_DATABASE_URL).query
+    assert not make_url(config.SYNC_DATABASE_URL).query
