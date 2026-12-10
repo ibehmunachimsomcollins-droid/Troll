@@ -53,6 +53,8 @@ def draft(**changes):
         "first_request": "Draft a short plan",
         "create_agent": True,
         "make_lead": False,
+        "avatar_key": "onboarding:first-agent",
+        "avatar_hue": None,
     }
     value.update(changes)
     return value
@@ -86,6 +88,8 @@ async def test_draft_complete_and_lost_response_replay(api, sessions, owner):
         assert len(agents) == 1
         assert agents[0].instructions == saved["purpose"]
         assert agents[0].approval_mode == "ask"
+        assert agents[0].avatar_key == "onboarding:first-agent"
+        assert agents[0].avatar_hue is None
 
 
 @pytest.mark.asyncio

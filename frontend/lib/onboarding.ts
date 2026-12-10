@@ -9,6 +9,8 @@ export type OnboardingDraft = {
   first_request: string;
   create_agent: boolean;
   make_lead: boolean;
+  avatar_key: string;
+  avatar_hue: number | null;
 };
 
 export type OnboardingState = {

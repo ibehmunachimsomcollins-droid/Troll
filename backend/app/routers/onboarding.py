@@ -2,6 +2,7 @@
 
 from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import BaseModel, ConfigDict, Field, field_validator
+from typing import Literal
 from sqlalchemy.exc import IntegrityError
 
 from app.auth.routes import require_admin
@@ -32,6 +33,8 @@ class Draft(BaseModel):
     first_request: str = Field(max_length=24000)
     create_agent: bool
     make_lead: bool
+    avatar_key: str = Field(default="onboarding:first-agent", max_length=128)
+    avatar_hue: Literal[0, 30, 55, 150, 185, 215, 245, 320] | None = None
 
     @field_validator("provider", "name")
     @classmethod
@@ -145,7 +148,7 @@ async def complete(body: VersionedDraft, rt: ThreadRuntime = Depends(get_runtime
         if not draft["create_agent"]:
             return None
         name = draft["name"].strip()
-        agent = Agent(owner_id=rt.owner_id, name=name, instructions=draft["purpose"], provider=draft["provider"], model=draft["model"], approval_mode="ask")
+        agent = Agent(owner_id=rt.owner_id, name=name, instructions=draft["purpose"], provider=draft["provider"], model=draft["model"], approval_mode="ask", avatar_key=draft["avatar_key"], avatar_hue=draft["avatar_hue"])
         db.add(agent)
         try:
             await db.flush()

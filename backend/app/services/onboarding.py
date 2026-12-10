@@ -21,7 +21,17 @@ DEFAULT_DRAFT = {
     "first_request": "",
     "create_agent": True,
     "make_lead": False,
+    "avatar_key": "onboarding:first-agent",
+    "avatar_hue": None,
 }
+
+
+def normalize_draft(draft: dict) -> dict:
+    """Fill appearance defaults into onboarding drafts saved by older app versions."""
+    value = dict(draft)
+    value.setdefault("avatar_key", "onboarding:first-agent")
+    value.setdefault("avatar_hue", None)
+    return value
 
 
 def setting_key(owner_id: str) -> str:
@@ -33,7 +43,7 @@ def response(state: dict, *, execution_host: str, existing_agents: bool) -> dict
     return {
         "version": state["version"],
         "status": state["status"],
-        "draft": dict(state["draft"]),
+        "draft": normalize_draft(state["draft"]),
         "agent_id": state.get("agent_id"),
         "first_reply_at": state.get("first_reply_at"),
         "execution_host": execution_host,
@@ -87,6 +97,7 @@ async def put(db: AsyncSession, owner_id: str, expected_version: int, draft: dic
             raise VersionConflict
     else:
         state = dict(row.value_json)
+    state["draft"] = normalize_draft(state.get("draft") or DEFAULT_DRAFT)
     if expected_version != state["version"] or state["status"] != "pending":
         raise VersionConflict
     state.update(version=state["version"] + 1, draft=draft)
@@ -113,6 +124,9 @@ async def preflight_complete(
         state = fresh_state(existing_agents=existing is not None or legacy_completed)
     else:
         state = dict(row.value_json)
+    state["draft"] = normalize_draft(state.get("draft") or DEFAULT_DRAFT)
+    if state.get("receipt_draft") is not None:
+        state["receipt_draft"] = normalize_draft(state["receipt_draft"])
     if state["status"] == "configured" and state.get("receipt_draft") == draft:
         return state, True
     if expected_version != state["version"] or state["status"] != "pending" or draft != state["draft"]:
@@ -146,7 +160,7 @@ async def restart(db: AsyncSession, owner_id: str, expected_version: int) -> dic
     state = dict(row.value_json) if row else fresh_state()
     if expected_version != state["version"]:
         raise VersionConflict
-    draft = dict(state["draft"])
+    draft = normalize_draft(state.get("draft") or DEFAULT_DRAFT)
     if state.get("agent_id") is not None:
         # Reopening a completed wizard preserves its choices but requires an
         # explicit new-agent choice before it can create another starter.
@@ -171,7 +185,7 @@ async def reopen_after_last_agent_deleted(db: AsyncSession, owner_id: str) -> bo
 
     row = await locked_row(db, owner_id)
     state = dict(row.value_json) if row and isinstance(row.value_json, dict) else fresh_state()
-    draft = dict(state.get("draft") or DEFAULT_DRAFT)
+    draft = normalize_draft(state.get("draft") or DEFAULT_DRAFT)
     draft.update(step=2, create_agent=True, make_lead=False)
     state.update(
         version=state["version"] + 1,
@@ -202,6 +216,9 @@ async def complete(
         state = fresh_state(existing_agents=existing is not None or legacy_completed)
     else:
         state = dict(row.value_json)
+    state["draft"] = normalize_draft(state.get("draft") or DEFAULT_DRAFT)
+    if state.get("receipt_draft") is not None:
+        state["receipt_draft"] = normalize_draft(state["receipt_draft"])
     # The successful receipt is checked before readiness/version validation so
     # clients can safely retry after losing the response.
     if state["status"] == "configured" and state.get("receipt_draft") == draft:
