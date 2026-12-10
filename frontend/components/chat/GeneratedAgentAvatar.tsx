@@ -3,30 +3,40 @@
 import { useId, useMemo } from "react";
 
 const AUTO = [0, 30, 55, 100, 150, 185, 215, 245, 280, 320];
+function customColorFromSeed(seed: string): string | null {
+  return seed.match(/^(?:flat|plush):(#(?:[0-9a-fA-F]{6}):)/)?.[1]?.slice(0, 7).toLowerCase() ?? null;
+}
+function mixHex(hex: string, target: string, amount: number) {
+  const from = hex.match(/[0-9a-f]{2}/gi)?.map((part) => parseInt(part, 16)) ?? [139, 92, 246];
+  const to = target.match(/[0-9a-f]{2}/gi)?.map((part) => parseInt(part, 16)) ?? [255, 255, 255];
+  return "#" + from.map((value, index) => Math.round(value * (1 - amount) + to[index] * amount).toString(16).padStart(2, "0")).join("");
+}
 function hash(value: string) {
   let n = 0x811c9dc5;
   for (let i = 0; i < value.length; i++) { n ^= value.charCodeAt(i); n = Math.imul(n, 0x01000193); }
   return n >>> 0;
 }
 
-export function GeneratedAgentAvatar({ seed, hue, size = "md", label, mood = "idle", className, style }: {
-  seed: string; hue: number | null; size?: "sm" | "md" | "lg"; label?: string; className?: string;
+export function GeneratedAgentAvatar({ seed, hue, color, size = "md", label, mood = "idle", className, style }: {
+  seed: string; hue: number | null; color?: string | null; size?: "sm" | "md" | "lg"; label?: string; className?: string;
   mood?: "idle" | "working" | "waiting" | "failed" | "responded"; style?: "plush" | "flat";
 }) {
+  const exactColor = color !== undefined ? color : customColorFromSeed(seed);
   const profile = useMemo(() => {
-    const cleanSeed = seed.replace(/^(plush|flat):/, "") || "agent";
+    const cleanSeed = seed.replace(/^(plush|flat):/, "").replace(/^#[0-9a-fA-F]{6}:/, "") || "agent";
     const h = hash(cleanSeed);
     const resolvedHue = hue === null ? AUTO[h % AUTO.length] : ((hue % 360) + 360) % 360;
+    const baseColor = exactColor ?? `hsl(${resolvedHue} 82% 57%)`;
     return {
-      color: `hsl(${resolvedHue} 82% 57%)`,
-      shade: `hsl(${resolvedHue} 76% 42%)`,
-      highlight: `hsl(${resolvedHue} 96% 76%)`,
+      color: baseColor,
+      shade: exactColor ? mixHex(exactColor, "#111827", .28) : `hsl(${resolvedHue} 76% 42%)`,
+      highlight: exactColor ? mixHex(exactColor, "#ffffff", .38) : `hsl(${resolvedHue} 96% 76%)`,
       accent: `hsl(${(resolvedHue + 34) % 360} 82% 60%)`,
       shape: h % 7,
       eyes: (h >>> 4) % 4,
       mouth: (h >>> 8) % 4,
     };
-  }, [seed, hue]);
+  }, [seed, hue, exactColor]);
   const inferredStyle = style ?? (seed.startsWith("flat:") ? "flat" : "plush");
   const gradientId = `agent-avatar-${useId().replace(/:/g, "")}`;
   const filterId = `${gradientId}-shadow`;
