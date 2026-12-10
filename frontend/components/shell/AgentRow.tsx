@@ -31,7 +31,7 @@ import { relativeTime } from "@/lib/relative-time";
 import { useT } from "@/lib/use-i18n";
 import { UNGROUPED_THREADS_LIMIT, partitionAgentThreads, type RowStatus } from "@/lib/sidebar";
 import type { SidebarDensity, SidebarViewMode } from "@/lib/sidebar-preferences";
-import { Avatar } from "@/components/ui/Avatar";
+import { AgentImage } from "@/components/chat/AgentImage";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Menu, MenuItem, MenuSeparator, MenuSub } from "@/components/ui/Menu";
 import { FolderDialog, FolderSection, THREAD_DRAG_TYPE } from "./AgentFolders";
@@ -139,6 +139,7 @@ export function AgentRow({
 
   const folders = agent.folders ?? [];
   const hasUnread = threads.some((item) => unreadIds.has(item.id));
+  const avatarMood = status === "waiting" ? "waiting" : status === "working" ? "working" : status === "reset" ? "failed" : status === "unread" ? "responded" : "idle";
   const needle = query.trim();
 
   // Icon rail representation: compact centered avatar with status dot & tooltip.
@@ -149,7 +150,7 @@ export function AgentRow({
     );
     const tileBody = (
       <>
-        <Avatar agentId={agent.id} name={agent.name} size="md" />
+        <AgentImage agentId={agent.id} name={agent.name} size="md" tick={agent.updated_at ?? 0} seed={agent.avatar_key} hue={agent.avatar_hue} mood={avatarMood} />
         {isLead && (
           <span
             aria-hidden="true"
@@ -306,7 +307,7 @@ export function AgentRow({
   const rowBody = (
     <>
       <span className="relative shrink-0">
-        <Avatar agentId={agent.id} name={agent.name} size="md" />
+        <AgentImage agentId={agent.id} name={agent.name} size="md" tick={agent.updated_at ?? 0} seed={agent.avatar_key} hue={agent.avatar_hue} mood={avatarMood} />
         <span
           aria-hidden="true"
           title={`Engine: ${agent.provider}`}

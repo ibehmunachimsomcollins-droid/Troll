@@ -24,6 +24,8 @@ import { SkeletonList } from "./ui/Skeleton";
 import { Stepper } from "./ui/Stepper";
 import { ThemeToggle } from "./ui/ThemeToggle";
 import { LanguageSelect } from "./settings/LanguageSelect";
+import { AgentAppearanceDraftPicker } from "./chat/AgentAppearancePicker";
+import { GeneratedAgentAvatar } from "./chat/GeneratedAgentAvatar";
 
 // A lead is the default whenever the chosen engine has team tools, so the helpers step appears without a hunt for a checkbox.
 function leadDefault(items: Engine[], provider: string): boolean {
@@ -313,6 +315,22 @@ export function OnboardingApp() {
                     </Field>
                   </>
                 )}
+                <section className="space-y-3 rounded-field border border-line p-3" aria-label="AI appearance">
+                  <div className="flex items-center gap-3">
+                    <GeneratedAgentAvatar seed={draft.avatar_key || "onboarding:first-agent"} hue={draft.avatar_hue} size="lg" label={draft.name || "New agent"} />
+                    <div>
+                      <h2 className="text-sm font-medium text-ink">AI appearance</h2>
+                      <p className="text-xs text-muted">Choose a generated character and colour for your first agent.</p>
+                    </div>
+                  </div>
+                  <AgentAppearanceDraftPicker
+                    seed={draft.avatar_key || "onboarding:first-agent"}
+                    hue={draft.avatar_hue}
+                    disabled={working || adding}
+                    onSeedChange={(avatar_key) => change({ avatar_key })}
+                    onHueChange={(avatar_hue) => change({ avatar_hue })}
+                  />
+                </section>
                 {engine?.capabilities.mcp && (
                   <Checkbox label={t("onboarding.agent.makeLead")} checked={draft.make_lead} disabled={working} onChange={(event) => change({ make_lead: event.target.checked })} />
                 )}

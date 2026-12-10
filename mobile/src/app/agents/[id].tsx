@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, ScrollView, StyleSheet, View } from 'react-native';
 
 import { Avatar } from '@/components/avatar';
+import { AgentAppearancePicker } from '@/components/agent-appearance-picker';
 import { Button, Field, FormInput, PickerField, RadioGroup, SectionTitle, SwitchRow, type Option } from '@/components/form';
 import { KeyboardScreen } from '@/components/keyboard-screen';
 import { Text } from '@/components/text';
@@ -203,12 +204,17 @@ export default function AgentEditor() {
     <KeyboardScreen>
       <Stack.Screen options={{ title: creating ? 'New agent' : 'Edit agent' }} />
       <ScrollView style={styles.flex} contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
-        {!creating && agentId !== null ? (
-          <View style={styles.identity}>
-            <Avatar agentId={agentId} name={draft.name} />
-            <Text style={styles.muted}>The picture and colour come from the agent’s name.</Text>
-          </View>
-        ) : null}
+        <View style={{ alignItems: 'center', gap: 12, width: '100%' }}>
+          <Avatar agentId={agentId ?? 0} name={draft.name} seed={draft.avatar_key} hue={draft.avatar_hue} size="lg" imageSource={agentId !== null ? api?.agentAvatarSource?.(agentId) : undefined} />
+          <Text style={styles.muted}>Choose a generated character and colour for this agent.</Text>
+          <AgentAppearancePicker
+            seed={draft.avatar_key}
+            hue={draft.avatar_hue}
+            disabled={saving}
+            onSeedChange={(value) => set('avatar_key', value)}
+            onHueChange={(value) => set('avatar_hue', value)}
+          />
+        </View>
 
         <SectionTitle>Basics</SectionTitle>
         <Field label="Name" error={(showErrors ? errors.name : null) ?? nameTaken}>
@@ -217,6 +223,7 @@ export default function AgentEditor() {
             value={draft.name}
             onChangeText={(text) => {
               set('name', text);
+              if (draft.avatar_key === 'agent:new' || draft.avatar_key === `agent:${draft.name.trim()}`) set('avatar_key', `agent:${text.trim() || 'new'}`);
               setNameTaken(null);
             }}
             placeholder="Code reviewer"
