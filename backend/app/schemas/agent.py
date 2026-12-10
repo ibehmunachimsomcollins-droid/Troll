@@ -328,7 +328,7 @@ class AgentUpdateRequest(BaseModel):
     def _something_to_change(self):
         if not self.model_fields_set:
             raise ValueError("send at least one field to change")
-        for field in ("name", "instructions", "provider", "approval_mode", "pinned", "sidebar_order", "folders", "memory_enabled", "recall_enabled", "memory_upkeep", "compaction_summary", "use_helper", "tools_off", "works_on", "outbound_policy", "reply_style", "archived"):
+        for field in ("name", "instructions", "provider", "approval_mode", "pinned", "sidebar_order", "folders", "memory_enabled", "recall_enabled", "memory_upkeep", "compaction_summary", "use_helper", "tools_off", "works_on", "outbound_policy", "reply_style", "avatar_seed", "archived"):
             if field in self.model_fields_set and getattr(self, field) is None:
                 raise ValueError(f"{field} cannot be null")
         return self

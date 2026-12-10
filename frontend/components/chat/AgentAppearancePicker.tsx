@@ -25,7 +25,7 @@ export function AgentAppearancePicker({ agent, onChanged }: { agent: Agent; onCh
   const [hue, setHue] = useState<number | null>(agent.avatar_hue ?? null);
   const [busy, setBusy] = useState(false);
   const [batch, setBatch] = useState(0);
-  const choices = useMemo(() => candidates(`${agent.id}:${batch}`), [agent.id, batch]);
+  const choices = useMemo(() => [seed, ...candidates(`${agent.id}:${batch}`).filter((candidate) => candidate !== seed)], [agent.id, batch, seed]);
   const save = async (nextSeed = seed, nextHue = hue) => {
     setBusy(true);
     try {
@@ -44,9 +44,9 @@ export function AgentAppearancePicker({ agent, onChanged }: { agent: Agent; onCh
         <Button size="sm" variant="ghost" onClick={() => setBatch((n) => n + 1)} disabled={busy}><Shuffle size={14}/> Shuffle</Button>
       </div>
       <div className="grid grid-cols-4 gap-2 sm:grid-cols-8">
-        {choices.map((choice) => <button key={choice} type="button" disabled={busy} aria-label="Choose avatar face"
+        {choices.map((choice) => <button key={choice} type="button" disabled={busy} aria-label={`Choose avatar face ${choices.indexOf(choice) + 1}`}
           aria-pressed={seed === choice} onClick={() => void save(choice, hue)}
-          className={`flex aspect-square items-center justify-center rounded-xl border transition-colors ${seed === choice ? "border-accent bg-accent/10 ring-1 ring-accent" : "border-line bg-raised hover:border-accent/50"}`}>
+          className={`relative flex aspect-square items-center justify-center rounded-xl border transition-colors ${seed === choice ? "border-accent bg-accent/10 ring-1 ring-accent" : "border-line bg-raised hover:border-accent/50"}`}>
           <GeneratedAgentAvatar seed={choice} hue={hue} size="lg"/>
           {seed === choice && <Check size={12} className="absolute text-accent"/>}
         </button>)}

@@ -90,7 +90,7 @@ export function AgentImageGenerator({ agent, onChanged }: { agent: Agent; onChan
   return (
     <div className="space-y-3">
       <div className="flex items-center gap-3">
-        <AgentImage agentId={agent.id} name={agent.name} size="lg" tick={tick} />
+        <AgentImage agentId={agent.id} name={agent.name} size="lg" tick={tick} seed={agent.avatar_seed} hue={agent.avatar_hue} />
         <p className="min-w-0 flex-1 text-sm text-muted">Describe a picture for {agent.name}. The result is shown here first and is only kept if you choose it.</p>
         <Button size="sm" variant="ghost" onClick={remove} disabled={busy}>Remove picture</Button>
       </div>
