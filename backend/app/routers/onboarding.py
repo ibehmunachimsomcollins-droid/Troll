@@ -35,7 +35,7 @@ class Draft(BaseModel):
     create_agent: bool
     make_lead: bool
     avatar_key: str = Field(default="onboarding:first-agent", min_length=1, max_length=128)
-    avatar_hue: Literal[0, 30, 55, 150, 185, 215, 245, 320] | None = None
+    avatar_hue: Literal[0, 30, 55, 100, 150, 185, 215, 245, 280, 320] | None = None
 
     @field_validator("provider", "name")
     @classmethod

@@ -6,8 +6,8 @@ import { radius, useStyles, useTheme, type Palette } from '@/lib/theme';
 
 const SIZES = { sm: 28, md: 40, lg: 64 } as const;
 const COLORS: Record<number, string> = {
-  0: '#ef4444', 30: '#f97316', 55: '#eab308', 150: '#22c55e',
-  185: '#06b6d4', 215: '#3b82f6', 245: '#8b5cf6', 320: '#ec4899',
+  0: '#ef4444', 30: '#f97316', 55: '#eab308', 100: '#8ece34', 150: '#22c55e',
+  185: '#06b6d4', 215: '#3b82f6', 245: '#5d67ee', 280: '#8b5cf6', 320: '#ec4899',
 };
 const AUTO = Object.values(COLORS);
 

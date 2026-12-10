@@ -10,10 +10,12 @@ const HUES = [
   { value: 0, label: 'Red', color: '#ef4444' },
   { value: 30, label: 'Orange', color: '#f97316' },
   { value: 55, label: 'Yellow', color: '#eab308' },
+  { value: 100, label: 'Lime', color: '#8ece34' },
   { value: 150, label: 'Green', color: '#22c55e' },
   { value: 185, label: 'Cyan', color: '#06b6d4' },
   { value: 215, label: 'Blue', color: '#3b82f6' },
-  { value: 245, label: 'Violet', color: '#8b5cf6' },
+  { value: 245, label: 'Indigo', color: '#5d67ee' },
+  { value: 280, label: 'Violet', color: '#8b5cf6' },
   { value: 320, label: 'Magenta', color: '#ec4899' },
 ] as const;
 
