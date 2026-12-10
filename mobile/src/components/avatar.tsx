@@ -39,16 +39,27 @@ export function Avatar({ agentId, size = 'md', seed, hue }: {
   }
   const profile = hash(seed || `agent:${agentId}`);
   const color = hue == null ? AUTO[profile % AUTO.length] : (COLORS[hue] ?? AUTO[profile % AUTO.length]);
-  const radiusValue = profile % 3 === 0 ? box / 2 : box * 0.32;
-  const eyeSize = Math.max(2.5, box * 0.1);
+  const shape = profile % 4;
+  const radiusValue = shape === 0 ? box / 2 : shape === 1 ? box * 0.24 : shape === 2 ? box * 0.36 : box * 0.43;
+  const eyeVariant = (profile >>> 4) % 3;
+  const mouthVariant = (profile >>> 8) % 3;
+  const eyeSize = Math.max(2.5, box * (eyeVariant === 2 ? 0.12 : 0.1));
   return (
     <View testID="agent-avatar-generated" accessible={false} importantForAccessibility="no-hide-descendants"
       style={[styles.base, { width: box, height: box, backgroundColor: color, borderRadius: radiusValue }]}>
       <View style={[styles.eyes, { gap: box * 0.17, marginTop: box * 0.04 }]}>
-        <View style={[styles.eye, { width: eyeSize, height: eyeSize }]} />
+        <View style={[styles.eye, { width: eyeSize, height: eyeVariant === 1 ? 2 : eyeSize, marginTop: eyeVariant === 1 ? 3 : 0 }]} />
         <View style={[styles.eye, { width: eyeSize, height: eyeSize }]} />
       </View>
-      <View style={[styles.mouth, { width: box * 0.27, height: box * 0.11, marginTop: box * 0.08, borderBottomWidth: Math.max(1.3, box * 0.055) }]} />
+      <View style={[
+        styles.mouth,
+        mouthVariant === 0
+          ? { width: box * 0.27, height: box * 0.11, marginTop: box * 0.08, borderBottomWidth: Math.max(1.3, box * 0.055) }
+          : mouthVariant === 1
+            ? { width: box * 0.22, height: Math.max(2, box * 0.055), marginTop: box * 0.12, backgroundColor: '#172033' }
+            : { width: box * 0.13, height: box * 0.16, marginTop: box * 0.07, borderRadius: radius.round, backgroundColor: '#172033' },
+      ]} />
+      <View style={[styles.highlight, { backgroundColor: AUTO[(profile >>> 12) % AUTO.length] }]} />
     </View>
   );
 }
@@ -59,4 +70,5 @@ const createStyles = (p: Palette) => StyleSheet.create({
   eyes: { flexDirection: 'row', alignItems: 'center' },
   eye: { borderRadius: radius.round, backgroundColor: '#172033' },
   mouth: { borderColor: '#172033', borderBottomLeftRadius: 99, borderBottomRightRadius: 99 },
+  highlight: { position: 'absolute', width: 4, height: 4, top: '20%', right: '22%', borderRadius: radius.round, opacity: 0.8 },
 });
