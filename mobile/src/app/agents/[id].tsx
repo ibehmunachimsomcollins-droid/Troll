@@ -205,7 +205,7 @@ export default function AgentEditor() {
       <Stack.Screen options={{ title: creating ? 'New agent' : 'Edit agent' }} />
       <ScrollView style={styles.flex} contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
         <View style={{ alignItems: 'center', gap: 12, width: '100%' }}>
-          <Avatar agentId={agentId ?? 0} name={draft.name} seed={draft.avatar_key} hue={draft.avatar_hue} size="lg" imageSource={agentId !== null ? api?.agentAvatarSource(agentId) : undefined} />
+          <Avatar agentId={agentId ?? 0} name={draft.name} seed={draft.avatar_key} hue={draft.avatar_hue} size="lg" imageSource={agentId !== null ? api?.agentAvatarSource?.(agentId) : undefined} />
           <Text style={styles.muted}>Choose a generated character and colour for this agent.</Text>
           <AgentAppearancePicker
             seed={draft.avatar_key}
