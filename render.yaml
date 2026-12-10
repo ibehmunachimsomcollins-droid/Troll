@@ -1,0 +1,46 @@
+# Render deployment for the self-hosted Troll instance.
+# Secret values are entered in the Render dashboard after service creation.
+services:
+  - type: web
+    name: troll
+    runtime: docker
+    plan: free
+    region: frankfurt
+    branch: render-supabase-deploy
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/v1/health
+    autoDeploy: true
+    envVars:
+      - key: SUPARAGENT_HOST
+        value: 0.0.0.0
+      - key: SUPARAGENT_ALLOW_PUBLIC_BIND
+        value: "1"
+      - key: SUPARAGENT_PORT
+        value: "8000"
+      - key: SUPARAGENT_UI_DIR
+        value: /app/ui
+      - key: DATABASE_BACKEND
+        value: postgres
+      - key: POSTGRES_SSL_MODE
+        value: require
+      - key: LOCAL_EXECUTION_ENABLED
+        value: "true"
+      - key: LOOPBACK_TRUST
+        value: "off"
+      - key: TOKEN_ENCRYPTION_KEYS
+        sync: false
+      - key: SUPARAGENT_PUBLIC_URL
+        sync: false
+      - key: TRUSTED_HOSTS
+        sync: false
+      - key: POSTGRES_USER
+        sync: false
+      - key: POSTGRES_PASSWORD
+        sync: false
+      - key: POSTGRES_DB
+        sync: false
+      - key: POSTGRES_HOST
+        sync: false
+      - key: POSTGRES_PORT
+        sync: false

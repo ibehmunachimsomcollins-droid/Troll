@@ -207,7 +207,7 @@ class AgentCreateRequest(BaseModel):
     managed_sections: list[str] | None = None
     auto_continue: bool = False
     avatar_key: str = Field(default="", max_length=128)
-    avatar_hue: Literal[0, 30, 55, 100, 150, 185, 215, 245, 280, 320] | None = None
+    avatar_hue: int | None = Field(default=None, ge=0, le=359)
 
     @field_validator("tool_scope")
     @classmethod
@@ -291,7 +291,7 @@ class AgentUpdateRequest(BaseModel):
     managed_sections: list[str] | None = None
     auto_continue: bool | None = None
     avatar_key: str | None = Field(default=None, min_length=1, max_length=128)
-    avatar_hue: Literal[0, 30, 55, 100, 150, 185, 215, 245, 280, 320] | None = None
+    avatar_hue: int | None = Field(default=None, ge=0, le=359)
     archived: bool | None = None
 
     @field_validator("tool_scope")

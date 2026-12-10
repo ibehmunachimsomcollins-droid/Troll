@@ -21,8 +21,6 @@ LAST_SEEN_WRITE_INTERVAL = timedelta(seconds=60)
 
 PAIRING_TTL = timedelta(minutes=5)
 MAX_OPEN_PAIRING_CODES = 5
-# Wrong guesses while codes are open, from anyone: past this every open code
-# is dead and the owner makes a new one.
 MAX_PAIRING_FAILURES = 10
 MAX_ACTIVE_SESSIONS = 100
 LABEL_MAX = 80
@@ -42,17 +40,12 @@ def parse_scopes(value: str) -> tuple[str, ...]:
 
 
 def scopes_for(scope: str) -> str:
-    """'admin' includes everything; 'chat' is chat only; 'files' is chat plus reading workspace files;
-    'manage' is chat and files plus creating and editing agents."""
     if scope == "admin":
         return "admin chat files"
     return {
         "files": "chat files",
         "manage": "chat files manage",
     }.get(scope, "chat")
-
-
-# --- owner ------------------------------------------------------------------
 
 
 async def get_owner(db: AsyncSession) -> OwnerAccount | None:
@@ -80,8 +73,6 @@ class OwnerAlreadyConfigured(Exception):
 
 
 async def set_passphrase(db: AsyncSession, passphrase: str, *, first_time_only: bool) -> None:
-    """Hash and store the owner passphrase. Changing an existing one signs out
-    every browser (paired devices keep their tokens)."""
     credentials.check_passphrase_strength(passphrase)
     hashed = await asyncio.to_thread(credentials.hash_passphrase, passphrase)
     owner = await _owner_for_write(db)
@@ -97,7 +88,6 @@ async def set_passphrase(db: AsyncSession, passphrase: str, *, first_time_only: 
             .where(
                 AuthSession.kind == "browser",
                 AuthSession.revoked_at.is_(None),
-                # The passphrase is the owner's: other members' sign-ins stay.
                 or_(AuthSession.person_id.is_(None),
                     AuthSession.person_id.in_(select(Person.id).where(Person.role == "owner"))),
             )
@@ -110,8 +100,33 @@ async def verify_owner(db: AsyncSession, passphrase: str) -> bool:
     owner = await get_owner(db)
     stored = owner.password_hash if owner else None
     if not stored:
-        return False
+        env_password = (settings.OWNER_PASSWORD or "").strip()
+        if env_password and passphrase == env_password:
+            try:
+                await set_passphrase(db, env_password, first_time_only=True)
+            except OwnerAlreadyConfigured:
+                pass
+            owner = await get_owner(db)
+            stored = owner.password_hash if owner else None
+            if not stored:
+                return False
+        else:
+            return False
     return await asyncio.to_thread(credentials.verify_passphrase, passphrase, stored)
+
+
+async def ensure_owner_from_env(db: AsyncSession) -> bool:
+    """If OWNER_PASSWORD is set and no owner exists yet, configure it for UI sign-in."""
+    if await owner_configured(db):
+        return True
+    password = (settings.OWNER_PASSWORD or "").strip()
+    if not password:
+        return False
+    try:
+        await set_passphrase(db, password, first_time_only=True)
+        return True
+    except OwnerAlreadyConfigured:
+        return True
 
 
 async def get_identity(db: AsyncSession) -> str | None:
@@ -120,7 +135,6 @@ async def get_identity(db: AsyncSession) -> str | None:
 
 
 async def set_identity(db: AsyncSession, user_id: str | None, *, only_if_unset: bool = False) -> str | None:
-    """Returns the identity now in force."""
     owner = await _owner_for_write(db)
     if only_if_unset and owner.user_id:
         await db.commit()
@@ -129,9 +143,6 @@ async def set_identity(db: AsyncSession, user_id: str | None, *, only_if_unset: 
     owner.updated_at = utcnow()
     await db.commit()
     return user_id
-
-
-# --- sessions ---------------------------------------------------------------
 
 
 async def create_session(
@@ -181,8 +192,6 @@ def _view(record: AuthSession) -> SessionView:
 
 
 async def authenticate(db: AsyncSession, token: str, *, kind: str) -> SessionView | None:
-    """The live session for `token`, or None. A browser session is accepted
-    only as a cookie and a device session only as a bearer token (`kind`)."""
     if not credentials.looks_like_session_token(token):
         return None
     hashed = credentials.digest(token)
@@ -256,9 +265,6 @@ async def revoke_token(db: AsyncSession, token: str) -> None:
     await db.commit()
 
 
-# --- pairing codes ----------------------------------------------------------
-
-
 class TooManyOpenCodes(Exception):
     pass
 
@@ -266,7 +272,6 @@ class TooManyOpenCodes(Exception):
 async def create_pairing_code(db: AsyncSession, *, label: str, scope: str) -> tuple[str, PairingCode]:
     now = utcnow()
     await begin_write(db)
-    # Old rows carry nothing secret, but there is no reason to keep them.
     await db.execute(delete(PairingCode).where(PairingCode.expires_at < now - timedelta(days=1)))
     open_count = (await db.execute(
         select(func.count()).select_from(PairingCode).where(
@@ -293,8 +298,6 @@ async def create_pairing_code(db: AsyncSession, *, label: str, scope: str) -> tu
 
 
 async def redeem_pairing_code(db: AsyncSession, raw_code: str) -> PairingCode | None:
-    """Consume the code, or count a wrong guess against every open code.
-    Single use: of two concurrent redemptions only one gets the row."""
     code = credentials.normalize_pairing_code(raw_code)
     now = utcnow()
     hashed = credentials.digest(code)

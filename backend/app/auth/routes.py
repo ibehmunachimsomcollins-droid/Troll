@@ -28,7 +28,6 @@ from app.services import link_service
 
 router = APIRouter(prefix="/auth", tags=["Auth"])
 
-# A Telegram user id, or the `web_` guest id the web UI used to make.
 _LEGACY_IDENTITY = re.compile(r"^(web_[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|[0-9]{1,20})$")
 LINK_CODE_CLAIM_WINDOW = timedelta(hours=1)
 
@@ -38,8 +37,6 @@ def _error(status: int, code: str, message: str, headers: dict[str, str] | None 
 
 
 def require_json(request: Request) -> None:
-    """A cross-site form cannot send JSON without a CORS preflight, so this
-    closes login CSRF on the routes that run before any session exists."""
     content_type = request.headers.get("content-type", "").split(";")[0].strip().lower()
     if content_type != "application/json":
         raise _error(415, "json_required", "Send this as application/json.")
@@ -54,7 +51,7 @@ def require_rate(request: Request) -> str:
 
 def current_principal(request: Request) -> Principal:
     principal = principal_of(request.scope)
-    if principal is None:  # only reachable if the middleware is not installed
+    if principal is None:
         raise _error(401, "auth_required", "Sign in to use this server.")
     return principal
 
@@ -89,7 +86,6 @@ class SessionInfo(BaseModel):
     user_id: str | None = None
     csrf_token: str | None = None
     owner_configured: bool
-    # Set when a signed-in member (not a paired device) is acting.
     person_id: int | None = None
     role: str | None = None
     display_name: str | None = None
@@ -128,7 +124,6 @@ async def _browser_session(
     request: Request, response: Response, db: AsyncSession, *, label: str, scopes: str,
     person: Person | None = None,
 ) -> SessionInfo:
-    # Signing in again replaces this browser's previous session rather than piling them up.
     previous = session_cookie(request.scope)
     if previous:
         await store.revoke_token(db, previous)
@@ -146,6 +141,9 @@ async def _browser_session(
 
 @router.get("/status", response_model=StatusResponse)
 async def auth_status(request: Request, db: AsyncSession = Depends(get_db)):
+    # Bootstrap owner from OWNER_PASSWORD when present (Render / remote deploy).
+    if not await store.owner_configured(db):
+        await store.ensure_owner_from_env(db)
     configured = await store.owner_configured(db)
     signed_in = False
     cookie = session_cookie(request.scope)
@@ -153,7 +151,8 @@ async def auth_status(request: Request, db: AsyncSession = Depends(get_db)):
         signed_in = await store.authenticate(db, cookie, kind="browser") is not None
     return StatusResponse(
         owner_configured=configured,
-        setup_allowed=not configured and not profile.active() and request_info.loopback_eligible(request.scope),
+        # Remote first-time setup is allowed through the UI (no server CLI required).
+        setup_allowed=not configured and not profile.active(),
         desktop=profile.active(),
         signed_in=signed_in,
     )
@@ -164,12 +163,10 @@ async def setup_owner(
     body: PassphraseBody, request: Request, response: Response,
     db: AsyncSession = Depends(get_db), source: str = Depends(require_rate),
 ):
-    """First run only, and only from this machine: anyone who could reach the
-    server remotely could otherwise claim it. Remote installs use the CLI."""
-    if not request_info.loopback_eligible(request.scope):
-        raise _error(403, "setup_local_only",
-                     "Set the owner passphrase on the server itself, or with the command "
-                     "`python -m app.auth.cli set-passphrase`.")
+    """First-run owner passphrase setup through the UI (including remote hosts).
+
+    Remote deploys can also set OWNER_PASSWORD so no setup step is required.
+    """
     try:
         await store.set_passphrase(db, body.passphrase, first_time_only=True)
     except credentials.WeakPassphrase as exc:
@@ -190,6 +187,8 @@ async def login(
     if wait:
         raise _error(429, "locked_out", f"Too many wrong passphrases. Try again in {wait} seconds.",
                      {"Retry-After": str(wait)})
+    if not await store.owner_configured(db):
+        await store.ensure_owner_from_env(db)
     if not await store.owner_configured(db):
         raise _error(409, "owner_not_configured", "No owner passphrase is set yet.")
     if not await store.verify_owner(db, body.passphrase):
@@ -220,9 +219,6 @@ async def get_session(
     principal: Principal = Depends(current_principal),
 ):
     return await _session_info(db, principal, session_cookie(request.scope))
-
-
-# --- pairing ----------------------------------------------------------------
 
 
 class PairingCodeBody(BaseModel):
@@ -259,7 +255,6 @@ class PairBody(BaseModel):
     model_config = ConfigDict(extra="forbid")
     code: str = Field(max_length=64)
     label: str = Field(default="", max_length=200)
-    # A browser takes the session as its cookie; any other client gets a token once.
     cookie: bool = False
 
 
@@ -295,9 +290,6 @@ async def pair(
     return PairResponse(token=token, session=await _session_info(db, principal, None))
 
 
-# --- devices ----------------------------------------------------------------
-
-
 class DeviceResponse(BaseModel):
     id: int
     kind: str
@@ -319,7 +311,6 @@ async def list_devices(db: AsyncSession = Depends(get_db), principal: Principal 
     out = []
     for s in sessions:
         person = members.get(s.person_id) if s.person_id is not None else None
-        # A member's browser is named after them and shows what they may do today, not what the session row says.
         out.append(DeviceResponse(
             id=s.id, kind=s.kind, label=f"{person.display_name} · {s.label}" if person else s.label,
             scopes=list(people.person_scopes(person)) if person else list(s.scopes),
@@ -342,12 +333,8 @@ async def revoke_device(
     return response
 
 
-# --- web identity -----------------------------------------------------------
-
-
 class IdentityBody(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    # Exactly one of these.
     link_code: str | None = Field(default=None, max_length=32)
     guest: bool = False
     legacy_user_id: str | None = Field(default=None, max_length=64)
@@ -359,9 +346,6 @@ class IdentityResponse(BaseModel):
 
 @router.put("/identity", response_model=IdentityResponse)
 async def set_identity(body: IdentityBody, db: AsyncSession = Depends(get_db), _: Principal = Depends(require_admin)):
-    """Who the web UI acts as. Set from a Telegram link code this server saw
-    claimed, a new guest id, or (once, while unset) the id an older version of
-    the web UI kept in the browser."""
     chosen = [body.link_code is not None, body.guest, body.legacy_user_id is not None]
     if sum(chosen) != 1:
         raise _error(422, "identity_choice", "Send exactly one of link_code, guest or legacy_user_id.")
