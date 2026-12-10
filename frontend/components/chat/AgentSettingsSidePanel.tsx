@@ -74,6 +74,8 @@ import { SkillsPanel } from "./SkillsPanel";
 import { UsageView } from "./UsagePanel";
 import { WorkspaceRoutines } from "./WorkspaceRoutines";
 import { AgentOverviewSection } from "./agents/AgentOverviewSection";
+import { AgentImage } from "./AgentImage";
+import { AgentImageGenerator } from "./AgentImageGenerator";
 import { type EditorSection } from "./agents/AgentSettingsSections";
 import { CheckWorkSetting } from "./agents/CheckWorkSetting";
 import { ConnectedAppsSection } from "./agents/ConnectedAppsSection";
@@ -445,7 +447,20 @@ export function AgentSettingsAccordion({
 
       case "identity":
         return (
-          <div className="space-y-3 rounded-xl border border-line/70 bg-surface p-3.5 text-xs">
+          <div className="space-y-3">
+            <section aria-labelledby="agent-appearance-heading" className="rounded-xl border border-line/70 bg-surface p-3.5">
+              <div className="mb-3 flex items-center gap-3">
+                <div className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-accent/10 ring-1 ring-accent/20">
+                  <AgentImage agentId={agent.id} name={agent.name} size="lg" />
+                </div>
+                <div className="min-w-0">
+                  <h3 id="agent-appearance-heading" className="text-sm font-semibold text-ink">AI appearance</h3>
+                  <p className="mt-0.5 text-xs leading-relaxed text-muted">Create a distinct visual identity for this agent. Preview generated artwork before saving it.</p>
+                </div>
+              </div>
+              <AgentImageGenerator agent={agent} onChanged={onChanged} />
+            </section>
+            <div className="space-y-3 rounded-xl border border-line/70 bg-surface p-3.5 text-xs">
             <label className="block text-muted">
               <span className="mb-1 block font-medium text-ink">Name</span>
               <input
@@ -481,6 +496,7 @@ export function AgentSettingsAccordion({
                 className={cn(FIELD, "resize-y")}
               />
             </label>
+            </div>
           </div>
         );
 
@@ -1073,7 +1089,7 @@ export function AgentSettingsSidePanel({
   const header = (
     <header className="flex shrink-0 items-center justify-between gap-2 border-b border-line/70 px-4 py-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
       <div className="flex min-w-0 items-center gap-2">
-        <Avatar agentId={agent.id} name={agent.name} size="sm" />
+        <AgentImage agentId={agent.id} name={agent.name} size="sm" />
         {agents.length > 1 && onSelectAgent ? (
           <Select
             aria-label="Select agent to inspect"
