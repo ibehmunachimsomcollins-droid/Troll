@@ -19,6 +19,8 @@ export type Agent = {
   fallback_provider?: string | null;
   fallback_model?: string | null;
   archived_at?: string | null;
+  avatar_seed?: string;
+  avatar_hue?: number | null;
 };
 
 export type ApprovalMode = 'ask' | 'accept_edits' | 'plan';
