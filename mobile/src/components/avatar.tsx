@@ -1,7 +1,6 @@
 // Small generated character avatars shared by the agent list and editor.
 import Feather from '@expo/vector-icons/Feather';
-import { Image, StyleSheet, View } from 'react-native';
-import { useEffect, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 
 import { radius, useStyles, useTheme, type Palette } from '@/lib/theme';
 
@@ -21,30 +20,22 @@ function hash(value: string): number {
   return result >>> 0;
 }
 
-export function Avatar({ agentId, size = 'md', seed, hue, imageSource }: {
+export function Avatar({ agentId, size = 'md', seed, hue }: {
   agentId: number | null;
   name?: string | null;
   size?: keyof typeof SIZES;
   seed?: string;
   hue?: number | null;
-  imageSource?: { uri: string; headers?: Record<string, string> };
 }) {
   const styles = useStyles(createStyles);
   const theme = useTheme();
   const box = SIZES[size];
-  const [imageFailed, setImageFailed] = useState(false);
-  useEffect(() => setImageFailed(false), [imageSource?.uri]);
   if (agentId === null) {
     return (
       <View accessible={false} importantForAccessibility="no-hide-descendants" style={[styles.base, { width: box, height: box }, styles.neutral]}>
         <Feather name="message-square" size={size === 'sm' ? 14 : size === 'md' ? 20 : 28} color={theme.muted} />
       </View>
     );
-  }
-  if (imageSource && !imageFailed) {
-    return <Image source={imageSource} resizeMode="cover" onError={() => setImageFailed(true)}
-      accessibilityIgnoresInvertColors accessible={false}
-      style={{ width: box, height: box, borderRadius: radius.round }} />;
   }
   const profile = hash(seed || `agent:${agentId}`);
   const color = hue == null ? AUTO[profile % AUTO.length] : (COLORS[hue] ?? AUTO[profile % AUTO.length]);
