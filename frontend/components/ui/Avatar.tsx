@@ -12,11 +12,17 @@ export function Avatar({
   name,
   size = "md",
   className,
+  seed,
+  hue,
+  mood,
 }: {
   agentId: number | null;
   name?: string | null;
   size?: keyof typeof SIZES;
   className?: string;
+  seed?: string;
+  hue?: number | null;
+  mood?: "idle" | "working" | "waiting" | "failed" | "responded";
 }) {
   const base = "inline-flex shrink-0 select-none items-center justify-center rounded-full font-semibold";
   if (agentId === null) {

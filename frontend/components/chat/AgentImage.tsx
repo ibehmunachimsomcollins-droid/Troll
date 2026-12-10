@@ -6,7 +6,7 @@ import { GeneratedAgentAvatar } from "./GeneratedAgentAvatar";
 
 // An agent's picture: its generated image when it has one, else the letter avatar.
 // `tick` changes when the picture is set or removed, so it is fetched again.
-export function AgentImage({ agentId, name, size = "md", tick = 0, seed, hue }: { agentId: number; name: string; size?: "sm" | "md" | "lg"; tick?: string | number; seed?: string; hue?: number | null }) {
+export function AgentImage({ agentId, name, size = "md", tick = 0, seed, hue, mood = "idle" }: { agentId: number; name: string; size?: "sm" | "md" | "lg"; tick?: string | number; seed?: string; hue?: number | null; mood?: "idle" | "working" | "waiting" | "failed" | "responded" }) {
   const [src, setSrc] = useState<string | null>(null);
   useEffect(() => {
     let live = true;
@@ -22,8 +22,8 @@ export function AgentImage({ agentId, name, size = "md", tick = 0, seed, hue }: 
       if (url) URL.revokeObjectURL(url);
     };
   }, [agentId, tick]);
-  if (!src) return <GeneratedAgentAvatar seed={seed || `agent:${agentId}`} hue={hue ?? null} size={size} label={name} />;
+  if (!src) return <GeneratedAgentAvatar seed={seed || `agent:${agentId}`} hue={hue ?? null} size={size} label={name} mood={mood} />;
   const px = size === "lg" ? "size-11" : size === "sm" ? "size-6" : "size-8";
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src={src} alt="" aria-hidden="true" className={`${px} shrink-0 rounded-full object-cover`} />;
+  return <span className="agent-avatar-generated inline-flex shrink-0 overflow-hidden rounded-full" data-mood={mood}><img src={src} alt="" aria-hidden="true" className={`${px} shrink-0 rounded-full object-cover`} /></span>;
 }

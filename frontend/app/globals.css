@@ -249,3 +249,13 @@ body {
 .agent-avatar-generated:hover, .agent-avatar-generated:focus-visible { transform: translateY(-1px) rotate(-3deg) scale(1.04); filter: saturate(1.12); }
 @media (prefers-reduced-motion: no-preference) { .agent-avatar-generated:hover svg, .agent-avatar-generated:focus-visible svg { animation: agent-avatar-playful 480ms var(--ease-ui); } }
 @keyframes agent-avatar-playful { 0%, 100% { transform: rotate(0) scale(1); } 35% { transform: rotate(5deg) scale(1.04); } 70% { transform: rotate(-4deg) scale(1.02); } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .agent-avatar-generated[data-mood="working"] { animation: agent-avatar-working 1.7s ease-in-out infinite; }
+  .agent-avatar-generated[data-mood="waiting"] { animation: agent-avatar-waiting 2.1s ease-in-out infinite; }
+  .agent-avatar-generated[data-mood="responded"] { animation: agent-avatar-pop 420ms var(--ease-ui) both; }
+}
+.agent-avatar-generated[data-mood="failed"] { box-shadow: 0 0 0 2px color-mix(in srgb, var(--danger) 70%, transparent); }
+@keyframes agent-avatar-working { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.045); } }
+@keyframes agent-avatar-waiting { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+@keyframes agent-avatar-pop { 0% { transform: scale(.88); } 70% { transform: scale(1.08); } 100% { transform: scale(1); } }
