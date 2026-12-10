@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useId, useMemo } from "react";
 
 const COLORS: Record<number, string> = {
   0: "#ef4444", 30: "#f97316", 55: "#eab308", 150: "#22c55e",
@@ -27,6 +27,7 @@ export function GeneratedAgentAvatar({ seed, hue, size = "md", label, mood = "id
       accent: AUTO[(h >>> 12) % AUTO.length],
     };
   }, [seed, hue]);
+  const gradientId = `agent-avatar-${useId().replace(/:/g, "")}`;
   const px = size === "lg" ? 44 : size === "sm" ? 24 : 32;
   const shape = [
     <circle key="shape" cx="50" cy="50" r="42" />,
@@ -64,8 +65,8 @@ export function GeneratedAgentAvatar({ seed, hue, size = "md", label, mood = "id
       data-mood={mood}
       style={{ width: px, height: px, background: "var(--bg-raised)" }}>
       <svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true">
-        <defs><linearGradient id={`avatar-${hash(seed)}`} x1="0" y1="0" x2="1" y2="1"><stop stopColor={profile.color}/><stop offset="1" stopColor={profile.accent}/></linearGradient></defs>
-        <g fill={`url(#avatar-${hash(seed)})`}>{shape}</g>
+        <defs><linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="1"><stop stopColor={profile.color}/><stop offset="1" stopColor={profile.accent}/></linearGradient></defs>
+        <g fill={`url(#${gradientId})`}>{shape}</g>
         <path d="M20 66 Q50 91 80 66" fill="white" opacity=".12"/>
         {eyes}
         {mouth}
