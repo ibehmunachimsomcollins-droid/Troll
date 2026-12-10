@@ -21,7 +21,7 @@ function unpackAvatarKey(value: string | undefined, fallback: string): { seed: s
   let rest = value || fallback;
   if (rest.startsWith("flat:")) { style = "flat"; rest = rest.slice(5); }
   else if (rest.startsWith("plush:")) { style = "plush"; rest = rest.slice(6); }
-  const match = rest.match(/^(#[0-9a-fA-F]{6}):([\\s\\S]+)$/);
+  const match = rest.match(/^(#[0-9a-fA-F]{6}):(.+)$/);
   const color = match ? match[1].toLowerCase() : null;
   const seed = match ? match[2] : rest;
   return { seed: seed || fallback, style, color };
@@ -86,7 +86,7 @@ function ColourControl({ hue, color, seed, disabled, onChange }: {
           className={`size-7 rounded-full border-2 transition-transform ${hue === option.value ? "border-ink ring-2 ring-accent/40 scale-110" : "border-line hover:scale-105"}`}
           style={{ background: option.color }} />)}
       </div>
-      <p className="text-[11px] text-muted">Pick from the colour wheel or use a preset. Every hue from 0° to 359° is supported.</p>
+      <p className="text-[11px] text-muted">Choose any custom colour with the wheel, or use a quick preset.</p>
     </div>
   );
 }
