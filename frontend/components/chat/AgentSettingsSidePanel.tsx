@@ -452,7 +452,7 @@ export function AgentSettingsAccordion({
             <section aria-labelledby="agent-appearance-heading" className="rounded-xl border border-line/70 bg-surface p-3.5">
               <div className="mb-3 flex items-center gap-3">
                 <div className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-accent/10 ring-1 ring-accent/20">
-                  <AgentImage agentId={agent.id} name={agent.name} size="lg" seed={agent.avatar_key} hue={agent.avatar_hue} />
+                  <AgentImage agentId={agent.id} name={agent.name} size="lg" tick={agent.updated_at ?? 0} seed={agent.avatar_key} hue={agent.avatar_hue} />
                 </div>
                 <div className="min-w-0">
                   <h3 id="agent-appearance-heading" className="text-sm font-semibold text-ink">AI appearance</h3>
