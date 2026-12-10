@@ -16,13 +16,19 @@ const HUES = [
 ] as const;
 
 type AvatarStyle = "plush" | "flat";
-function unpackAvatarKey(value: string | undefined, fallback: string): { seed: string; style: AvatarStyle } {
-  if (value?.startsWith("flat:")) return { seed: value.slice(5) || fallback, style: "flat" };
-  if (value?.startsWith("plush:")) return { seed: value.slice(6) || fallback, style: "plush" };
-  return { seed: value || fallback, style: "plush" };
+function unpackAvatarKey(value: string | undefined, fallback: string): { seed: string; style: AvatarStyle; color: string | null } {
+  let style: AvatarStyle = "plush";
+  let rest = value || fallback;
+  if (rest.startsWith("flat:")) { style = "flat"; rest = rest.slice(5); }
+  else if (rest.startsWith("plush:")) { style = "plush"; rest = rest.slice(6); }
+  const match = rest.match(/^(#[0-9a-fA-F]{6}):([\\s\\S]+)$/);
+  const color = match ? match[1].toLowerCase() : null;
+  const seed = match ? match[2] : rest;
+  return { seed: seed || fallback, style, color };
 }
-function packAvatarKey(seed: string, style: AvatarStyle) {
-  return style === "flat" ? `flat:${seed}` : seed;
+function packAvatarKey(seed: string, style: AvatarStyle, color: string | null) {
+  const prefix = style === "flat" ? "flat:" : color ? "plush:" : "";
+  return color ? `${prefix}${color}:${seed}` : `${prefix}${seed}`;
 }
 function candidates(seed: string) {
   return Array.from({ length: 8 }, (_, i) => `${seed}:variant:${i + 1}`);
@@ -56,8 +62,9 @@ function hueToHex(hue: number | null, seed: string): string {
   return "#" + [r, g, b].map((v) => Math.round((v + m) * 255).toString(16).padStart(2, "0")).join("");
 }
 
-function ColourControl({ hue, seed, disabled, onChange }: {
-  hue: number | null; seed: string; disabled: boolean; onChange: (value: number | null) => void;
+function ColourControl({ hue, color, seed, disabled, onChange }: {
+  hue: number | null; color: string | null; seed: string; disabled: boolean;
+  onChange: (value: number | null, color: string | null) => void;
 }) {
   return (
     <div className="space-y-2">
@@ -65,17 +72,17 @@ function ColourControl({ hue, seed, disabled, onChange }: {
         <p className="text-xs font-medium text-ink">Colour</p>
         <label className="relative inline-flex size-10 cursor-pointer items-center justify-center rounded-full border-2 border-line shadow-sm"
           style={{ background: "conic-gradient(#ef4444,#f97316,#eab308,#84cc16,#22c55e,#06b6d4,#3b82f6,#6366f1,#8b5cf6,#d946ef,#ef4444)" }}>
-          <span className="size-5 rounded-full border-2 border-white shadow" style={{ background: hueHex(hue, seed) }} />
+          <span className="size-5 rounded-full border-2 border-white shadow" style={{ background: color ?? hueHex(hue, seed) }} />
           <input aria-label="Choose any avatar colour" type="color" disabled={disabled}
-            value={hueToHex(hue, seed)}
-            onChange={(event) => onChange(hueFromHex(event.target.value))}
+            value={color ?? hueToHex(hue, seed)}
+            onChange={(event) => onChange(hueFromHex(event.target.value), event.target.value.toLowerCase())}
             className="absolute inset-0 size-full cursor-pointer opacity-0" />
         </label>
       </div>
       <div className="flex flex-wrap items-center gap-2" role="radiogroup" aria-label="Avatar colour presets">
         {HUES.map((option) => <button key={option.label} type="button" disabled={disabled} role="radio"
           aria-checked={hue === option.value} aria-label={option.label} title={option.label}
-          onClick={() => onChange(option.value)}
+          onClick={() => onChange(option.value, option.value === null ? null : option.color)}
           className={`size-7 rounded-full border-2 transition-transform ${hue === option.value ? "border-ink ring-2 ring-accent/40 scale-110" : "border-line hover:scale-105"}`}
           style={{ background: option.color }} />)}
       </div>
@@ -90,14 +97,15 @@ export function AgentAppearancePicker({ agent, onChanged }: { agent: Agent; onCh
   const [seed, setSeed] = useState(initial.seed);
   const [style, setStyle] = useState<AvatarStyle>(initial.style);
   const [hue, setHue] = useState<number | null>(agent.avatar_hue ?? null);
+  const [color, setColor] = useState<string | null>(initial.color);
   const [busy, setBusy] = useState(false);
   const [batch, setBatch] = useState(0);
   const choices = useMemo(() => [seed, ...candidates(`${agent.id}:${batch}`).filter((candidate) => candidate !== seed)], [agent.id, batch, seed]);
-  const save = async (nextSeed = seed, nextHue = hue, nextStyle = style) => {
+  const save = async (nextSeed = seed, nextHue = hue, nextStyle = style, nextColor = color) => {
     setBusy(true);
     try {
-      await api.updateAgent(agent.id, { name: agent.name, avatar_key: packAvatarKey(nextSeed, nextStyle), avatar_hue: nextHue });
-      setSeed(nextSeed); setHue(nextHue); setStyle(nextStyle); onChanged();
+      await api.updateAgent(agent.id, { name: agent.name, avatar_key: packAvatarKey(nextSeed, nextStyle, nextColor), avatar_hue: nextHue });
+      setSeed(nextSeed); setHue(nextHue); setStyle(nextStyle); setColor(nextColor); onChanged();
       toast("Avatar appearance saved", "success");
     } catch (error) {
       toast(error instanceof Error ? error.message : "Could not save avatar appearance.", "danger");
@@ -112,7 +120,7 @@ export function AgentAppearancePicker({ agent, onChanged }: { agent: Agent; onCh
       </div>
       <div className="flex gap-2 rounded-xl bg-inset p-1" role="group" aria-label="Character style">
         {(["plush", "flat"] as const).map((option) => <button key={option} type="button" disabled={busy}
-          aria-pressed={style === option} onClick={() => void save(seed, hue, option)}
+          aria-pressed={style === option} onClick={() => void save(seed, hue, option, color)}
           className={`flex-1 rounded-lg px-3 py-2 text-xs font-medium capitalize transition ${style === option ? "bg-raised text-ink shadow-sm" : "text-muted hover:text-ink"}`}>
           {option === "plush" ? "Plush · 3D" : "Flat · 2D"}
         </button>)}
@@ -121,11 +129,11 @@ export function AgentAppearancePicker({ agent, onChanged }: { agent: Agent; onCh
         {choices.map((choice, index) => <button key={choice} type="button" disabled={busy} aria-label={`Choose avatar face ${index + 1}`}
           aria-pressed={seed === choice} onClick={() => void save(choice, hue)}
           className={`relative flex aspect-square items-center justify-center rounded-xl border transition-colors ${seed === choice ? "border-accent bg-accent/10 ring-1 ring-accent" : "border-line bg-raised hover:border-accent/50"}`}>
-          <GeneratedAgentAvatar seed={choice} hue={hue} size="lg" style={style}/>
+          <GeneratedAgentAvatar seed={choice} hue={hue} color={color} size="lg" style={style}/>
           {seed === choice && <Check size={12} className="absolute text-accent"/>}
         </button>)}
       </div>
-      <ColourControl hue={hue} seed={seed} disabled={busy} onChange={(value) => void save(seed, value)}/>
+      <ColourControl hue={hue} color={color} seed={seed} disabled={busy} onChange={(value, nextColor) => void save(seed, value, style, nextColor)}/>
       <p className="flex items-center gap-1 text-[11px] text-muted"><Sparkles size={12}/> The character blinks and moves gently while idle.</p>
     </section>
   );
@@ -138,7 +146,7 @@ export function AgentAppearanceDraftPicker({ seed, hue, disabled, onSeedChange, 
   const [batch, setBatch] = useState(0);
   const identity = unpackAvatarKey(seed, "agent:new");
   const choices = useMemo(() => [identity.seed, ...candidates(`draft:${batch}`).filter((candidate) => candidate !== identity.seed)], [identity.seed, batch]);
-  const changeStyle = (next: AvatarStyle) => onSeedChange(packAvatarKey(identity.seed, next));
+  const changeStyle = (next: AvatarStyle) => onSeedChange(packAvatarKey(identity.seed, next, identity.color));
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-2">
@@ -155,14 +163,17 @@ export function AgentAppearanceDraftPicker({ seed, hue, disabled, onSeedChange, 
       <div className="grid grid-cols-4 gap-2 sm:grid-cols-8">
         {choices.map((choice, index) => (
           <button key={choice} type="button" disabled={disabled} aria-label={`Choose character ${index + 1}`}
-            aria-pressed={identity.seed === choice} onClick={() => onSeedChange(packAvatarKey(choice, identity.style))}
+            aria-pressed={identity.seed === choice} onClick={() => onSeedChange(packAvatarKey(choice, identity.style, identity.color))}
             className={`relative flex aspect-square items-center justify-center rounded-xl border transition-colors ${identity.seed === choice ? "border-accent bg-accent/10 ring-1 ring-accent" : "border-line bg-raised hover:border-accent/50"}`}>
-            <GeneratedAgentAvatar seed={choice} hue={hue} size="lg" style={identity.style}/>
+            <GeneratedAgentAvatar seed={choice} hue={hue} color={identity.color} size="lg" style={identity.style}/>
             {identity.seed === choice && <Check size={12} className="absolute text-accent"/>}
           </button>
         ))}
       </div>
-      <ColourControl hue={hue} seed={identity.seed} disabled={disabled} onChange={onHueChange}/>
+      <ColourControl hue={hue} color={identity.color} seed={identity.seed} disabled={disabled} onChange={(value, nextColor) => {
+        onHueChange(value);
+        onSeedChange(packAvatarKey(identity.seed, identity.style, nextColor));
+      }}/>
     </div>
   );
 }
