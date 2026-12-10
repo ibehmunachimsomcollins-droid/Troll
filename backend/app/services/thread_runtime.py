@@ -929,6 +929,18 @@ class ThreadRuntime:
             async with self.session() as db:
                 speaker_note = speaker.note(person_label, await speaker.count_people(db))
         agent_tools_off = list(getattr(agent, "tools_off", None) or []) if agent is not None else []
+        # Only advertise shell/workspace tools when this engine can actually
+        # execute tool calls. Text-only API engines otherwise print invented
+        # runInTerminal()/tool-call snippets into the conversation.
+        effective_approval_mode = approval_mode if approval_mode is not None else (
+            agent.approval_mode if agent is not None else "ask"
+        )
+        workspace_tools_available = (
+            not draft_only
+            and capabilities_of(adapter).tools
+            and app_settings.get("LOCAL_TOOLS_ENABLED")
+            and effective_approval_mode != "plan"
+        )
         ctx = TurnContext(
             thread_id=thread_id,
             turn_id=turn.id,
@@ -959,7 +971,7 @@ class ThreadRuntime:
                         thread.workspace_path,
                         agent.workspace_path if agent is not None else None,
                         base=local_claude_runner.workspace_dir(),
-                    ) if thread.workspace_path and app_settings.resolve("LOCAL_TASK_WORKSPACE_ISOLATION").effective_value else None,
+                    ) if workspace_tools_available and thread.workspace_path and app_settings.resolve("LOCAL_TASK_WORKSPACE_ISOLATION").effective_value else None,
                     (
                         "You have local workspace and shell tools enabled (subject to the conversation's approval mode). "
                         "When a request asks for live or external information (such as current weather, web data, or "
@@ -967,15 +979,13 @@ class ThreadRuntime:
                         "(e.g. curl or PowerShell Invoke-RestMethod) or other available tools to look it up rather than "
                         "claiming you lack access."
                     )
-                    if not draft_only
-                    and app_settings.get("LOCAL_TOOLS_ENABLED")
-                    and (approval_mode if approval_mode is not None else (agent.approval_mode if agent is not None else "ask")) != "plan"
+                    if workspace_tools_available
                     else None,
                     (
                         "You are running inside an always-on cloud workspace. Agents and scheduled routines "
                         "continue running 24/7 even when no local laptop is open."
                     )
-                    if not draft_only and settings.SUPARAGENT_CLOUD_HOME
+                    if workspace_tools_available and settings.SUPARAGENT_CLOUD_HOME
                     else None,
                     explicit_memory,
                 ))) or None, brief,
