@@ -11,6 +11,7 @@ export function AgentImage({ agentId, name, size = "md", tick = 0, seed, hue, mo
   useEffect(() => {
     let live = true;
     let url: string | null = null;
+    setSrc(null);
     api.agentAvatarUrl(agentId).then(
       (u) => {
         if (live) { url = u; setSrc(u); } else URL.revokeObjectURL(u);
