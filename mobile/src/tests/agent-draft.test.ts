@@ -91,7 +91,7 @@ describe('toCreateBody', () => {
       model: null,
       approval_mode: 'ask',
       memory_enabled: true,
-      avatar_seed: "agent:new",
+      avatar_key: "agent:new",
       avatar_hue: null,
     });
   });
@@ -116,7 +116,7 @@ describe('toCreateBody', () => {
   });
 
   it('sends a generated avatar seed and colour on creation', () => {
-    expect(toCreateBody({ ...EMPTY_DRAFT, name: 'Ada', avatar_seed: 'face-2', avatar_hue: 215 })).toMatchObject({ avatar_seed: 'face-2', avatar_hue: 215 });
+    expect(toCreateBody({ ...EMPTY_DRAFT, name: 'Ada', avatar_key: 'face-2', avatar_hue: 215 })).toMatchObject({ avatar_key: 'face-2', avatar_hue: 215 });
   });
 
   it('includes reasoning effort when configured', () => {
@@ -139,7 +139,7 @@ describe('toUpdateBody', () => {
   });
 
   it('sends only changed avatar appearance fields', () => {
-    expect(toUpdateBody({ ...original, avatar_seed: 'new-face', avatar_hue: 320 }, original)).toEqual({ avatar_seed: 'new-face', avatar_hue: 320 });
+    expect(toUpdateBody({ ...original, avatar_key: 'new-face', avatar_hue: 320 }, original)).toEqual({ avatar_key: 'new-face', avatar_hue: 320 });
   });
 
   it('includes updated reasoning effort', () => {

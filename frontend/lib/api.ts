@@ -605,7 +605,7 @@ export type Agent = {
   is_department_lead?: boolean;
   managed_sections?: string[] | null;
   auto_continue?: boolean;
-  avatar_seed?: string;
+  avatar_key?: string;
   avatar_hue?: number | null;
   archived_at: string | null;
   created_at?: string;
@@ -680,7 +680,7 @@ export type AgentInput = {
   is_department_lead?: boolean;
   managed_sections?: string[] | null;
   auto_continue?: boolean;
-  avatar_seed?: string;
+  avatar_key?: string;
   avatar_hue?: number | null;
   // Update only: connected apps this agent may read, {app: "read"}; null or {} for none.
   connector_scopes?: Record<string, string> | null;

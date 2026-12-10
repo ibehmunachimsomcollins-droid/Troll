@@ -170,7 +170,7 @@ describe('Agent editor, creating', () => {
       model: null,
       approval_mode: 'ask',
       memory_enabled: true,
-      avatar_seed: 'agent:Ada',
+      avatar_key: 'agent:Ada',
       avatar_hue: null,
     });
     expect(mockBack).toHaveBeenCalled();

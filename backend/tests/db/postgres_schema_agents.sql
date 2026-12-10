@@ -22,7 +22,7 @@ CREATE TABLE agent (
 	connector_scopes JSON,
 	connector_account_scopes JSON DEFAULT '{}' NOT NULL,
 	connector_shares JSON DEFAULT '{}' NOT NULL,
-	avatar_seed VARCHAR(128) DEFAULT '' NOT NULL,
+	avatar_key VARCHAR(128) DEFAULT '' NOT NULL,
 	avatar_hue INTEGER,
 	pinned BOOLEAN DEFAULT false NOT NULL,
 	section VARCHAR(80),

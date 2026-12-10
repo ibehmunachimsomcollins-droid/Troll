@@ -77,7 +77,7 @@ type Draft = {
   workspace_path: string;
   approval_mode: ApprovalMode;
   memory_enabled: boolean;
-  avatar_seed: string;
+  avatar_key: string;
   avatar_hue: number | null;
   fallback_provider: string | null;
   fallback_model: string | null;
@@ -122,7 +122,7 @@ const EMPTY: Draft = {
   workspace_path: "",
   approval_mode: "ask",
   memory_enabled: true,
-  avatar_seed: "agent:new",
+  avatar_key: "agent:new",
   avatar_hue: null,
   fallback_provider: null,
   fallback_model: null,
@@ -153,7 +153,7 @@ function toDraft(agent: Agent): Draft {
     workspace_path: agent.workspace_path ?? "",
     approval_mode: !approvalModesForProvider(agent.provider).some((mode) => mode.value === agent.approval_mode) ? "ask" : agent.approval_mode,
     memory_enabled: agent.memory_enabled ?? true,
-    avatar_seed: agent.avatar_seed || `agent:${agent.id}`,
+    avatar_key: agent.avatar_key || `agent:${agent.id}`,
     avatar_hue: agent.avatar_hue ?? null,
     fallback_provider: agent.fallback_provider ?? null,
     fallback_model: agent.fallback_model ?? null,
@@ -184,7 +184,7 @@ function toInput(draft: Draft, admin = false): AgentInput {
     workspace_path: draft.workspace_path.trim() || null,
     approval_mode: draft.approval_mode,
     memory_enabled: draft.memory_enabled,
-    avatar_seed: draft.avatar_seed,
+    avatar_key: draft.avatar_key,
     avatar_hue: draft.avatar_hue,
     tools_off: draft.tools_off,
     reply_style: draft.reply_style,
@@ -908,7 +908,7 @@ export function AgentsPanel({
                         autoFocus
                         value={draft.name}
                         maxLength={80}
-                        onChange={(e) => setDraft({ ...draft, name: e.target.value, avatar_seed: draft.avatar_seed === "agent:new" || draft.avatar_seed === `agent:${draft.name.trim() || "new"}` ? `agent:${e.target.value.trim() || "new"}` : draft.avatar_seed })}
+                        onChange={(e) => setDraft({ ...draft, name: e.target.value, avatar_key: draft.avatar_key === "agent:new" || draft.avatar_key === `agent:${draft.name.trim() || "new"}` ? `agent:${e.target.value.trim() || "new"}` : draft.avatar_key })}
                         placeholder="Code reviewer"
                         className={`${FIELD} mt-1`}
                       />
@@ -946,17 +946,17 @@ export function AgentsPanel({
                     </label>
                     <section className="space-y-3 rounded-field border border-line p-3">
                       <div className="flex items-center gap-3">
-                        <GeneratedAgentAvatar seed={draft.avatar_seed || "agent:new"} hue={draft.avatar_hue} size="lg" label={draft.name || "New agent"} />
+                        <GeneratedAgentAvatar seed={draft.avatar_key || "agent:new"} hue={draft.avatar_hue} size="lg" label={draft.name || "New agent"} />
                         <div>
                           <h3 className="text-sm font-medium text-ink">AI appearance</h3>
                           <p className="text-xs text-muted">Pick a generated character and colour. Your choice is saved with this agent.</p>
                         </div>
                       </div>
                       <AgentAppearanceDraftPicker
-                        seed={draft.avatar_seed || "agent:new"}
+                        seed={draft.avatar_key || "agent:new"}
                         hue={draft.avatar_hue}
                         disabled={busy}
-                        onSeedChange={(avatar_seed) => setDraft({ ...draft, avatar_seed })}
+                        onSeedChange={(avatar_key) => setDraft({ ...draft, avatar_key })}
                         onHueChange={(avatar_hue) => setDraft({ ...draft, avatar_hue })}
                       />
                     </section>

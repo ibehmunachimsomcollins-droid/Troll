@@ -206,7 +206,7 @@ class AgentCreateRequest(BaseModel):
     is_department_lead: bool = False
     managed_sections: list[str] | None = None
     auto_continue: bool = False
-    avatar_seed: str = Field(default="", max_length=128)
+    avatar_key: str = Field(default="", max_length=128)
     avatar_hue: Literal[0, 30, 55, 150, 185, 215, 245, 320] | None = None
 
     @field_validator("tool_scope")
@@ -290,7 +290,7 @@ class AgentUpdateRequest(BaseModel):
     is_department_lead: bool | None = None
     managed_sections: list[str] | None = None
     auto_continue: bool | None = None
-    avatar_seed: str | None = Field(default=None, min_length=1, max_length=128)
+    avatar_key: str | None = Field(default=None, min_length=1, max_length=128)
     avatar_hue: Literal[0, 30, 55, 150, 185, 215, 245, 320] | None = None
     archived: bool | None = None
 
@@ -330,7 +330,7 @@ class AgentUpdateRequest(BaseModel):
     def _something_to_change(self):
         if not self.model_fields_set:
             raise ValueError("send at least one field to change")
-        for field in ("name", "instructions", "provider", "approval_mode", "pinned", "sidebar_order", "folders", "memory_enabled", "recall_enabled", "memory_upkeep", "compaction_summary", "use_helper", "tools_off", "works_on", "outbound_policy", "reply_style", "avatar_seed", "archived"):
+        for field in ("name", "instructions", "provider", "approval_mode", "pinned", "sidebar_order", "folders", "memory_enabled", "recall_enabled", "memory_upkeep", "compaction_summary", "use_helper", "tools_off", "works_on", "outbound_policy", "reply_style", "avatar_key", "archived"):
             if field in self.model_fields_set and getattr(self, field) is None:
                 raise ValueError(f"{field} cannot be null")
         return self
@@ -372,7 +372,7 @@ class AgentResponse(BaseModel):
     check_work: dict | None = None
     cache_keep_warm: bool | None = None
     auto_continue: bool = False
-    avatar_seed: str = ""
+    avatar_key: str = ""
     avatar_hue: int | None = None
     connector_scopes: dict | None = None
     connector_account_scopes: dict[str, list[str]] = Field(default_factory=dict)

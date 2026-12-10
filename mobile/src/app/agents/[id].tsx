@@ -205,13 +205,13 @@ export default function AgentEditor() {
       <Stack.Screen options={{ title: creating ? 'New agent' : 'Edit agent' }} />
       <ScrollView style={styles.flex} contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
         <View style={{ alignItems: 'center', gap: 12, width: '100%' }}>
-          <Avatar agentId={agentId ?? 0} name={draft.name} seed={draft.avatar_seed} hue={draft.avatar_hue} size="lg" />
+          <Avatar agentId={agentId ?? 0} name={draft.name} seed={draft.avatar_key} hue={draft.avatar_hue} size="lg" />
           <Text style={styles.muted}>Choose a generated character and colour for this agent.</Text>
           <AgentAppearancePicker
-            seed={draft.avatar_seed}
+            seed={draft.avatar_key}
             hue={draft.avatar_hue}
             disabled={saving}
-            onSeedChange={(value) => set('avatar_seed', value)}
+            onSeedChange={(value) => set('avatar_key', value)}
             onHueChange={(value) => set('avatar_hue', value)}
           />
         </View>
@@ -223,7 +223,7 @@ export default function AgentEditor() {
             value={draft.name}
             onChangeText={(text) => {
               set('name', text);
-              if (draft.avatar_seed === 'agent:new' || draft.avatar_seed === `agent:${draft.name.trim()}`) set('avatar_seed', `agent:${text.trim() || 'new'}`);
+              if (draft.avatar_key === 'agent:new' || draft.avatar_key === `agent:${draft.name.trim()}`) set('avatar_key', `agent:${text.trim() || 'new'}`);
               setNameTaken(null);
             }}
             placeholder="Code reviewer"

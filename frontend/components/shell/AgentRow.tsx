@@ -150,7 +150,7 @@ export function AgentRow({
     );
     const tileBody = (
       <>
-        <AgentImage agentId={agent.id} name={agent.name} size="md" tick={agent.updated_at ?? 0} seed={agent.avatar_seed} hue={agent.avatar_hue} mood={avatarMood} />
+        <AgentImage agentId={agent.id} name={agent.name} size="md" tick={agent.updated_at ?? 0} seed={agent.avatar_key} hue={agent.avatar_hue} mood={avatarMood} />
         {isLead && (
           <span
             aria-hidden="true"
@@ -307,7 +307,7 @@ export function AgentRow({
   const rowBody = (
     <>
       <span className="relative shrink-0">
-        <AgentImage agentId={agent.id} name={agent.name} size="md" tick={agent.updated_at ?? 0} seed={agent.avatar_seed} hue={agent.avatar_hue} mood={avatarMood} />
+        <AgentImage agentId={agent.id} name={agent.name} size="md" tick={agent.updated_at ?? 0} seed={agent.avatar_key} hue={agent.avatar_hue} mood={avatarMood} />
         <span
           aria-hidden="true"
           title={`Engine: ${agent.provider}`}

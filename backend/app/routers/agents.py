@@ -500,7 +500,7 @@ async def create_agent(payload: AgentCreateRequest, request: Request, rt: Thread
                 is_department_lead=payload.is_department_lead,
                 managed_sections=payload.managed_sections,
                 auto_continue=payload.auto_continue,
-                avatar_seed=payload.avatar_seed,
+                avatar_key=payload.avatar_key,
                 avatar_hue=payload.avatar_hue,
                 make_lead=payload.make_lead,
             )
@@ -648,7 +648,7 @@ async def _apply_update(
             "is_department_lead",
             "managed_sections",
             "auto_continue",
-            "avatar_seed",
+            "avatar_key",
             "avatar_hue",
         )
         if field in payload.model_fields_set

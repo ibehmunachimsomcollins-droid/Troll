@@ -31,7 +31,7 @@ export type AgentDraft = {
   starter_notes: string;
   fallback_provider: string | null;
   fallback_model: string | null;
-  avatar_seed: string;
+  avatar_key: string;
   avatar_hue: number | null;
 };
 
@@ -48,7 +48,7 @@ export const EMPTY_DRAFT: AgentDraft = {
   starter_notes: '',
   fallback_provider: null,
   fallback_model: null,
-  avatar_seed: "agent:new",
+  avatar_key: "agent:new",
   avatar_hue: null,
 };
 
@@ -70,7 +70,7 @@ export function draftFromAgent(agent: Agent): AgentDraft {
     starter_notes: '',
     fallback_provider: agent.fallback_provider ?? null,
     fallback_model: agent.fallback_model ?? null,
-    avatar_seed: agent.avatar_seed || `agent:${agent.id}`,
+    avatar_key: agent.avatar_key || `agent:${agent.id}`,
     avatar_hue: agent.avatar_hue ?? null,
   };
 }
@@ -117,7 +117,7 @@ export function toCreateBody(draft: AgentDraft): Record<string, unknown> {
     model: draft.model,
     approval_mode: draft.approval_mode,
     memory_enabled: draft.memory_enabled,
-    avatar_seed: draft.avatar_seed,
+    avatar_key: draft.avatar_key,
     avatar_hue: draft.avatar_hue,
   };
   if (draft.effort) body.effort = draft.effort;
@@ -147,7 +147,7 @@ export function toUpdateBody(draft: AgentDraft, original: AgentDraft): Record<st
   if (draft.effort !== original.effort) body.effort = draft.effort;
   if (draft.approval_mode !== original.approval_mode) body.approval_mode = draft.approval_mode;
   if (draft.memory_enabled !== original.memory_enabled) body.memory_enabled = draft.memory_enabled;
-  if (draft.avatar_seed !== original.avatar_seed) body.avatar_seed = draft.avatar_seed;
+  if (draft.avatar_key !== original.avatar_key) body.avatar_key = draft.avatar_key;
   if (draft.avatar_hue !== original.avatar_hue) body.avatar_hue = draft.avatar_hue;
   if (draft.fallback_provider !== original.fallback_provider) {
     body.fallback_provider = draft.fallback_provider;

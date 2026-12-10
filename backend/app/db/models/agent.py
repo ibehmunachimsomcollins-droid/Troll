@@ -108,7 +108,7 @@ class Agent(Base):
         JSONValue, nullable=False, default=dict, server_default=text("'{}'")
     )
     # Stable visual identity for the generated avatar; hue is null for seed-derived colour.
-    avatar_seed: Mapped[str] = mapped_column(String(128), nullable=False, default="", server_default="")
+    avatar_key: Mapped[str] = mapped_column(String(128), nullable=False, default="", server_default="")
     avatar_hue: Mapped[int | None] = mapped_column(Integer, nullable=True)
     # Pinned agents list first.
     pinned: Mapped[bool] = mapped_column(

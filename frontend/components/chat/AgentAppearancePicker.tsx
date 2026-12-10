@@ -21,7 +21,7 @@ function candidates(seed: string) {
 
 export function AgentAppearancePicker({ agent, onChanged }: { agent: Agent; onChanged: () => void }) {
   const toast = useToast();
-  const [seed, setSeed] = useState(agent.avatar_seed || `agent:${agent.id}`);
+  const [seed, setSeed] = useState(agent.avatar_key || `agent:${agent.id}`);
   const [hue, setHue] = useState<number | null>(agent.avatar_hue ?? null);
   const [busy, setBusy] = useState(false);
   const [batch, setBatch] = useState(0);
@@ -29,7 +29,7 @@ export function AgentAppearancePicker({ agent, onChanged }: { agent: Agent; onCh
   const save = async (nextSeed = seed, nextHue = hue) => {
     setBusy(true);
     try {
-      await api.updateAgent(agent.id, { name: agent.name, avatar_seed: nextSeed, avatar_hue: nextHue });
+      await api.updateAgent(agent.id, { name: agent.name, avatar_key: nextSeed, avatar_hue: nextHue });
       setSeed(nextSeed); setHue(nextHue); onChanged();
       toast("Avatar appearance saved", "success");
     } catch (error) {

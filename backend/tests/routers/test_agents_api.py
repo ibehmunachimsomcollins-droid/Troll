@@ -472,16 +472,16 @@ async def test_agent_sections_folders_and_main_thread(api):
 
 
 async def test_generated_avatar_identity_is_saved_and_validated(api):
-    created = await make(api, avatar_seed="agent:stable-character", avatar_hue=215)
-    assert created["avatar_seed"] == "agent:stable-character"
+    created = await make(api, avatar_key="agent:stable-character", avatar_hue=215)
+    assert created["avatar_key"] == "agent:stable-character"
     assert created["avatar_hue"] == 215
 
     changed = await api.patch(
         f"/api/v1/agents/{created['id']}",
-        json={"avatar_seed": "agent:second-character", "avatar_hue": 320},
+        json={"avatar_key": "agent:second-character", "avatar_hue": 320},
     )
     assert changed.status_code == 200, changed.text
-    assert changed.json()["avatar_seed"] == "agent:second-character"
+    assert changed.json()["avatar_key"] == "agent:second-character"
     assert changed.json()["avatar_hue"] == 320
 
     automatic = await api.patch(f"/api/v1/agents/{created['id']}", json={"avatar_hue": None})
@@ -489,4 +489,4 @@ async def test_generated_avatar_identity_is_saved_and_validated(api):
     assert automatic.json()["avatar_hue"] is None
 
     assert (await api.patch(f"/api/v1/agents/{created['id']}", json={"avatar_hue": 42})).status_code == 422
-    assert (await api.patch(f"/api/v1/agents/{created['id']}", json={"avatar_seed": ""})).status_code == 422
+    assert (await api.patch(f"/api/v1/agents/{created['id']}", json={"avatar_key": ""})).status_code == 422
