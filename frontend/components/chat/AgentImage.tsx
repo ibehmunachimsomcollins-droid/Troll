@@ -6,7 +6,7 @@ import { Avatar } from "@/components/ui/Avatar";
 
 // An agent's picture: its generated image when it has one, else the letter avatar.
 // `tick` changes when the picture is set or removed, so it is fetched again.
-export function AgentImage({ agentId, name, size = "md", tick = 0 }: { agentId: number; name: string; size?: "sm" | "md" | "lg"; tick?: number }) {
+export function AgentImage({ agentId, name, size = "md", tick = 0 }: { agentId: number; name: string; size?: "sm" | "md" | "lg"; tick?: string | number }) {
   const [src, setSrc] = useState<string | null>(null);
   useEffect(() => {
     let live = true;

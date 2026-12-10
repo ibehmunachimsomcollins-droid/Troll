@@ -1089,7 +1089,7 @@ export function AgentSettingsSidePanel({
   const header = (
     <header className="flex shrink-0 items-center justify-between gap-2 border-b border-line/70 px-4 py-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
       <div className="flex min-w-0 items-center gap-2">
-        <AgentImage agentId={agent.id} name={agent.name} size="sm" />
+        <AgentImage agentId={agent.id} name={agent.name} size="sm" tick={agent.updated_at ?? 0} />
         {agents.length > 1 && onSelectAgent ? (
           <Select
             aria-label="Select agent to inspect"
