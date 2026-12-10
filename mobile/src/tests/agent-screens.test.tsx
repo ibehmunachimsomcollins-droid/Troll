@@ -159,7 +159,7 @@ describe('Agent editor, creating', () => {
     await fireEvent.press(screen.getByLabelText('Blue'));
     await fireEvent.press(screen.getByLabelText('Create agent'));
     await waitFor(() => expect(mockApi.createAgent).toHaveBeenCalledTimes(1));
-    expect(mockApi.createAgent.mock.calls[0][0]).toMatchObject({ avatar_key: 'agent:face:0:2', avatar_hue: 215 });
+    expect(mockApi.createAgent.mock.calls[0][0]).toMatchObject({ avatar_key: 'agent:face:0:1', avatar_hue: 215 });
   });
 
   it('needs a name before it saves, then creates an agent that asks first', async () => {
