@@ -203,6 +203,11 @@ export function createApi(session: Session, options: { onRevoked?: () => void; o
       uri: `${session.server}/api/v1/threads/${id}/files/${kind}?path=${encodeURIComponent(path)}`,
       headers: { Authorization: `Bearer ${session.token}` },
     }),
+    /** A saved agent picture; the server checks this phone's normal agent access. */
+    agentAvatarSource: (id: number) => ({
+      uri: `${session.server}/api/v1/agents/${id}/avatar`,
+      headers: { Authorization: `Bearer ${session.token}` },
+    }),
     stopTurn: (id: number) => request<{ turn_id: number }>('POST', `/threads/${id}/stop`, {}),
     // Rooms (docs/MOBILE.md): a chat-only device may read, post, stop and answer, not create or change them.
     listRooms: () => request<Room[]>('GET', '/rooms'),
