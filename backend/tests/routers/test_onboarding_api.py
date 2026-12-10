@@ -65,7 +65,7 @@ async def test_draft_complete_and_lost_response_replay(api, sessions, owner):
     before = await api.get("/api/v1/onboarding")
     assert before.status_code == 200
     assert before.json()["status"] == "pending"
-    saved = draft(avatar_key="first-run:custom", avatar_hue=215)
+    saved = draft(avatar_key="first-run:custom", avatar_hue=280)
     response = await api.put("/api/v1/onboarding", json={"expected_version": 1, "draft": saved})
     assert response.status_code == 200, response.text
     assert response.json()["version"] == 2
@@ -89,7 +89,7 @@ async def test_draft_complete_and_lost_response_replay(api, sessions, owner):
         assert agents[0].instructions == saved["purpose"]
         assert agents[0].approval_mode == "ask"
         assert agents[0].avatar_key == "first-run:custom"
-        assert agents[0].avatar_hue == 215
+        assert agents[0].avatar_hue == 280
 
 
 @pytest.mark.asyncio
