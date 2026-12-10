@@ -39,14 +39,17 @@ export function Avatar({ agentId, size = 'md', seed, hue }: {
   }
   const profile = hash(seed || `agent:${agentId}`);
   const color = hue == null ? AUTO[profile % AUTO.length] : (COLORS[hue] ?? AUTO[profile % AUTO.length]);
-  const shape = profile % 4;
-  const radiusValue = shape === 0 ? box / 2 : shape === 1 ? box * 0.24 : shape === 2 ? box * 0.36 : box * 0.43;
+  const shape = profile % 5;
+  const radiusValue = shape === 0 ? box / 2 : shape === 1 ? box * 0.24 : shape === 2 ? box * 0.36 : shape === 3 ? box * 0.43 : box * 0.2;
+  const silhouette = shape === 4
+    ? { borderTopLeftRadius: box * 0.46, borderTopRightRadius: box * 0.46, borderBottomRightRadius: box * 0.18, borderBottomLeftRadius: box * 0.18 }
+    : { borderRadius: radiusValue };
   const eyeVariant = (profile >>> 4) % 3;
   const mouthVariant = (profile >>> 8) % 3;
   const eyeSize = Math.max(2.5, box * (eyeVariant === 2 ? 0.12 : 0.1));
   return (
     <View testID="agent-avatar-generated" accessible={false} importantForAccessibility="no-hide-descendants"
-      style={[styles.base, { width: box, height: box, backgroundColor: color, borderRadius: radiusValue }]}>
+      style={[styles.base, { width: box, height: box, backgroundColor: color }, silhouette]}>
       <View style={[styles.eyes, { gap: box * 0.17, marginTop: box * 0.04 }]}>
         <View style={[styles.eye, { width: eyeSize, height: eyeVariant === 1 ? 2 : eyeSize, marginTop: eyeVariant === 1 ? 3 : 0 }]} />
         <View style={[styles.eye, { width: eyeSize, height: eyeSize }]} />
