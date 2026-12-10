@@ -242,3 +242,10 @@ body {
   }
 }
 
+
+
+/* Generated agent identities rest quietly and react to pointer/focus without a permanent animation in long lists. */
+.agent-avatar-generated { transform-origin: 50% 58%; transition: transform 180ms var(--ease-ui), filter 180ms var(--ease-ui); }
+.agent-avatar-generated:hover, .agent-avatar-generated:focus-visible { transform: translateY(-1px) rotate(-3deg) scale(1.04); filter: saturate(1.12); }
+@media (prefers-reduced-motion: no-preference) { .agent-avatar-generated:hover svg, .agent-avatar-generated:focus-visible svg { animation: agent-avatar-playful 480ms var(--ease-ui); } }
+@keyframes agent-avatar-playful { 0%, 100% { transform: rotate(0) scale(1); } 35% { transform: rotate(5deg) scale(1.04); } 70% { transform: rotate(-4deg) scale(1.02); } }

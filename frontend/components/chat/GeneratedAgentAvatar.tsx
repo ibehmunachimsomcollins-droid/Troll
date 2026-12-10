@@ -15,7 +15,7 @@ function hash(value: string) {
 }
 
 export function GeneratedAgentAvatar({ seed, hue, size = "md", label }: {
-  seed: string; hue: number | null; size?: "sm" | "md" | "lg"; label?: string;
+  seed: string; hue: number | null; size?: "sm" | "md" | "lg"; label?: string; className?: string;
 }) {
   const profile = useMemo(() => {
     const h = hash(seed || "agent");
@@ -38,8 +38,8 @@ export function GeneratedAgentAvatar({ seed, hue, size = "md", label }: {
   const eyeY = 45;
   return (
     <span role="img" aria-label={label ? `${label} avatar` : "Generated agent avatar"}
-      className="inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full"
-      style={{ width: px, height: px, background: "color-mix(in srgb, var(--surface) 78%, transparent)" }}>
+      className={`agent-avatar-generated inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full ${className ?? ""}`}
+      style={{ width: px, height: px, background: "var(--bg-raised)" }}>
       <svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true">
         <defs><linearGradient id={`avatar-${hash(seed)}`} x1="0" y1="0" x2="1" y2="1"><stop stopColor={profile.color}/><stop offset="1" stopColor={profile.accent}/></linearGradient></defs>
         <g fill={`url(#avatar-${hash(seed)})`}>{shape}</g>

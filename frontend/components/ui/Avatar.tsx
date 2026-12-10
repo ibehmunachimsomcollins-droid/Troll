@@ -1,6 +1,6 @@
 import { MessageSquare } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { identityVar, initialOf } from "@/lib/identity";
+import { GeneratedAgentAvatar } from "@/components/chat/GeneratedAgentAvatar";
 
 const SIZES = { sm: "size-6 text-[11px]", md: "size-8 text-sm", lg: "size-11 text-lg" } as const;
 const ICONS = { sm: 12, md: 16, lg: 22 } as const;
