@@ -259,3 +259,20 @@ body {
 @keyframes agent-avatar-working { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.045); } }
 @keyframes agent-avatar-waiting { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
 @keyframes agent-avatar-pop { 0% { transform: scale(.88); } 70% { transform: scale(1.08); } 100% { transform: scale(1); } }
+
+
+/* Lively agent characters: gentle idle breathing and a natural blink loop. */
+@media (prefers-reduced-motion: no-preference) {
+  .agent-avatar-generated[data-mood="idle"] { animation: agent-avatar-breathe 5.2s ease-in-out infinite; }
+  .agent-avatar-generated .agent-avatar-eyes { transform-box: fill-box; transform-origin: center; animation: agent-avatar-blink 5.8s ease-in-out infinite; }
+  .agent-avatar-generated[data-mood="working"] .agent-avatar-eyes { animation-duration: 2.4s; }
+  .agent-avatar-generated[data-style="plush"] .agent-avatar-body { transform-origin: 50% 60%; animation: agent-avatar-plush-float 4.4s ease-in-out infinite; }
+}
+.agent-avatar-generated[data-style="plush"] { filter: drop-shadow(0 2px 3px rgb(0 0 0 / 12%)); }
+.agent-avatar-generated[data-style="flat"] { filter: none; }
+@keyframes agent-avatar-breathe { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-1.5px) scale(1.035); } }
+@keyframes agent-avatar-plush-float { 0%, 100% { transform: rotate(-1deg) scale(1); } 50% { transform: rotate(1deg) scale(1.025); } }
+@keyframes agent-avatar-blink { 0%, 41%, 43%, 100% { transform: scaleY(1); } 42% { transform: scaleY(.08); } }
+@media (prefers-reduced-motion: reduce) {
+  .agent-avatar-generated, .agent-avatar-generated .agent-avatar-eyes, .agent-avatar-generated .agent-avatar-body { animation: none !important; transition: none !important; }
+}
