@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { GeneratedAgentAvatar } from "./GeneratedAgentAvatar";
 
-// An agent's picture: its generated image when it has one, else the letter avatar.
+// An agent's picture: its generated image when it has one, else a generated character avatar.
 // `tick` changes when the picture is set or removed, so it is fetched again.
 export function AgentImage({ agentId, name, size = "md", tick = 0, seed, hue, mood = "idle" }: { agentId: number; name: string; size?: "sm" | "md" | "lg"; tick?: string | number; seed?: string; hue?: number | null; mood?: "idle" | "working" | "waiting" | "failed" | "responded" }) {
   const [src, setSrc] = useState<string | null>(null);
