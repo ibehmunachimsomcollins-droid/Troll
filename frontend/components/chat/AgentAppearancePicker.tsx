@@ -62,3 +62,42 @@ export function AgentAppearancePicker({ agent, onChanged }: { agent: Agent; onCh
     </section>
   );
 }
+
+ 
+export function AgentAppearanceDraftPicker({ seed, hue, disabled, onSeedChange, onHueChange }: {
+  seed: string;
+  hue: number | null;
+  disabled: boolean;
+  onSeedChange: (seed: string) => void;
+  onHueChange: (hue: number | null) => void;
+}) {
+  const [batch, setBatch] = useState(0);
+  const choices = useMemo(() => [seed, ...candidates(`draft:${batch}`).filter((candidate) => candidate !== seed)], [seed, batch]);
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-xs font-medium text-ink">Character</p>
+        <Button size="sm" variant="ghost" disabled={disabled} onClick={() => setBatch((n) => n + 1)}><Shuffle size={14}/> Shuffle</Button>
+      </div>
+      <div className="grid grid-cols-4 gap-2 sm:grid-cols-8">
+        {choices.map((choice, index) => (
+          <button key={choice} type="button" disabled={disabled} aria-label={`Choose character ${index + 1}`}
+            aria-pressed={seed === choice} onClick={() => onSeedChange(choice)}
+            className={`relative flex aspect-square items-center justify-center rounded-xl border transition-colors ${seed === choice ? "border-accent bg-accent/10 ring-1 ring-accent" : "border-line bg-raised hover:border-accent/50"}`}>
+            <GeneratedAgentAvatar seed={choice} hue={hue} size="lg"/>
+            {seed === choice && <Check size={12} className="absolute text-accent"/>}
+          </button>
+        ))}
+      </div>
+      <p className="text-xs font-medium text-ink">Colour</p>
+      <div className="flex flex-wrap items-center gap-2" role="radiogroup" aria-label="Avatar colour">
+        {HUES.map((option) => (
+          <button key={option.label} type="button" disabled={disabled} role="radio" aria-checked={hue === option.value}
+            aria-label={option.label} title={option.label} onClick={() => onHueChange(option.value)}
+            className={`size-7 rounded-full border-2 ${hue === option.value ? "border-ink ring-2 ring-accent/40" : "border-line"}`}
+            style={{ background: option.color }}/>
+        ))}
+      </div>
+    </div>
+  );
+}

@@ -47,6 +47,8 @@ import { SkillsPanel } from "./SkillsPanel";
 import { AgentHistory } from "./AgentHistory";
 import { AgentImage } from "./AgentImage";
 import { AgentImageGenerator } from "./AgentImageGenerator";
+import { AgentAppearanceDraftPicker } from "./AgentAppearancePicker";
+import { GeneratedAgentAvatar } from "./GeneratedAgentAvatar";
 import { useT } from "@/lib/use-i18n";
 import { AgentEditorFooter } from "./agents/AgentEditorFooter";
 import { ConnectedAppsSection } from "./agents/ConnectedAppsSection";
@@ -75,6 +77,8 @@ type Draft = {
   workspace_path: string;
   approval_mode: ApprovalMode;
   memory_enabled: boolean;
+  avatar_seed: string;
+  avatar_hue: number | null;
   fallback_provider: string | null;
   fallback_model: string | null;
   // A named Claude account id; null is the default account (owner only).
@@ -118,6 +122,8 @@ const EMPTY: Draft = {
   workspace_path: "",
   approval_mode: "ask",
   memory_enabled: true,
+  avatar_seed: "agent:new",
+  avatar_hue: null,
   fallback_provider: null,
   fallback_model: null,
   claude_account: null,
@@ -147,6 +153,8 @@ function toDraft(agent: Agent): Draft {
     workspace_path: agent.workspace_path ?? "",
     approval_mode: !approvalModesForProvider(agent.provider).some((mode) => mode.value === agent.approval_mode) ? "ask" : agent.approval_mode,
     memory_enabled: agent.memory_enabled ?? true,
+    avatar_seed: agent.avatar_seed || `agent:${agent.id}`,
+    avatar_hue: agent.avatar_hue ?? null,
     fallback_provider: agent.fallback_provider ?? null,
     fallback_model: agent.fallback_model ?? null,
     claude_account: agent.claude_account ?? null,
@@ -176,6 +184,8 @@ function toInput(draft: Draft, admin = false): AgentInput {
     workspace_path: draft.workspace_path.trim() || null,
     approval_mode: draft.approval_mode,
     memory_enabled: draft.memory_enabled,
+    avatar_seed: draft.avatar_seed,
+    avatar_hue: draft.avatar_hue,
     tools_off: draft.tools_off,
     reply_style: draft.reply_style,
     cache_keep_warm: draft.cache_keep_warm,
@@ -898,7 +908,7 @@ export function AgentsPanel({
                         autoFocus
                         value={draft.name}
                         maxLength={80}
-                        onChange={(e) => setDraft({ ...draft, name: e.target.value })}
+                        onChange={(e) => setDraft({ ...draft, name: e.target.value, avatar_seed: draft.avatar_seed === "agent:new" || draft.avatar_seed === `agent:${draft.name.trim() || "new"}` ? `agent:${e.target.value.trim() || "new"}` : draft.avatar_seed })}
                         placeholder="Code reviewer"
                         className={`${FIELD} mt-1`}
                       />
@@ -934,6 +944,22 @@ export function AgentsPanel({
                         className={`${FIELD} mt-1 resize-y`}
                       />
                     </label>
+                    <section className="space-y-3 rounded-field border border-line p-3">
+                      <div className="flex items-center gap-3">
+                        <GeneratedAgentAvatar seed={draft.avatar_seed || "agent:new"} hue={draft.avatar_hue} size="lg" label={draft.name || "New agent"} />
+                        <div>
+                          <h3 className="text-sm font-medium text-ink">AI appearance</h3>
+                          <p className="text-xs text-muted">Pick a generated character and colour. Your choice is saved with this agent.</p>
+                        </div>
+                      </div>
+                      <AgentAppearanceDraftPicker
+                        seed={draft.avatar_seed || "agent:new"}
+                        hue={draft.avatar_hue}
+                        disabled={busy}
+                        onSeedChange={(avatar_seed) => setDraft({ ...draft, avatar_seed })}
+                        onHueChange={(avatar_hue) => setDraft({ ...draft, avatar_hue })}
+                      />
+                    </section>
                     <div className="block text-xs text-muted">
                       Workspace folder
                       <div className="mt-1 flex items-center gap-2">
