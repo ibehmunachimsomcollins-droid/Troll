@@ -41,7 +41,7 @@ describe('identity', () => {
 describe('Avatar', () => {
   it('renders a generated character with a stable selected colour', async () => {
     await render(<Avatar agentId={3} name="scout" seed="scout-face" hue={215} />);
-    const avatar = screen.getByTestId('agent-avatar-generated');
+    const avatar = screen.getByTestId('agent-avatar-generated', { includeHiddenElements: true });
     expect(flat(avatar)).toMatchObject({ backgroundColor: '#3b82f6' });
     expect(avatar.props.importantForAccessibility).toBe('no-hide-descendants');
     expect(avatar.children.length).toBe(3);
@@ -55,6 +55,6 @@ describe('Avatar', () => {
 
   it('keeps the generated avatar decorative because the name is written beside it', async () => {
     await render(<Avatar agentId={3} name="scout" />);
-    expect(screen.getByTestId('agent-avatar-generated').props.importantForAccessibility).toBe('no-hide-descendants');
+    expect(screen.getByTestId('agent-avatar-generated', { includeHiddenElements: true }).props.importantForAccessibility).toBe('no-hide-descendants');
   });
 });
