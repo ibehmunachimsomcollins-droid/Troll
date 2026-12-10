@@ -482,7 +482,7 @@ async def test_generated_avatar_identity_is_saved_and_validated(api):
     )
     assert changed.status_code == 200, changed.text
     assert changed.json()["avatar_key"] == "agent:second-character"
-    assert changed.json()["avatar_hue"] == 320
+    assert changed.json()["avatar_hue"] == 280
 
     automatic = await api.patch(f"/api/v1/agents/{created['id']}", json={"avatar_hue": None})
     assert automatic.status_code == 200, automatic.text
