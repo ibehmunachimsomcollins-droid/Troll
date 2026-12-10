@@ -65,7 +65,7 @@ async def test_draft_complete_and_lost_response_replay(api, sessions, owner):
     before = await api.get("/api/v1/onboarding")
     assert before.status_code == 200
     assert before.json()["status"] == "pending"
-    saved = draft()
+    saved = draft(avatar_key="first-run:custom", avatar_hue=215)
     response = await api.put("/api/v1/onboarding", json={"expected_version": 1, "draft": saved})
     assert response.status_code == 200, response.text
     assert response.json()["version"] == 2
@@ -88,8 +88,31 @@ async def test_draft_complete_and_lost_response_replay(api, sessions, owner):
         assert len(agents) == 1
         assert agents[0].instructions == saved["purpose"]
         assert agents[0].approval_mode == "ask"
-        assert agents[0].avatar_key == "onboarding:first-agent"
-        assert agents[0].avatar_hue is None
+        assert agents[0].avatar_key == "first-run:custom"
+        assert agents[0].avatar_hue == 215
+
+
+@pytest.mark.asyncio
+async def test_legacy_onboarding_draft_gets_appearance_defaults_and_can_complete(api, sessions, owner):
+    legacy = state_store.fresh_state()
+    legacy["draft"].update(step=2, provider="claude", name="Legacy first agent", purpose="Help me plan")
+    legacy["draft"].pop("avatar_key")
+    legacy["draft"].pop("avatar_hue")
+    async with sessions() as db:
+        db.add(state_store.persist(None, owner, legacy))
+        await db.commit()
+
+    loaded = await api.get("/api/v1/onboarding")
+    assert loaded.status_code == 200
+    saved = loaded.json()["draft"]
+    assert saved["avatar_key"] == "onboarding:first-agent"
+    assert saved["avatar_hue"] is None
+    completed = await api.post("/api/v1/onboarding/complete", json={"expected_version": 1, "draft": saved})
+    assert completed.status_code == 200, completed.text
+    async with sessions() as db:
+        created = await db.get(Agent, completed.json()["agent_id"])
+        assert created.avatar_key == "onboarding:first-agent"
+        assert created.avatar_hue is None
 
 
 @pytest.mark.asyncio
