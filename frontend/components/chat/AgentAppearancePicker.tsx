@@ -72,7 +72,7 @@ export function AgentAppearanceDraftPicker({ seed, hue, disabled, onSeedChange, 
   onHueChange: (hue: number | null) => void;
 }) {
   const [batch, setBatch] = useState(0);
-  const choices = useMemo(() => [seed, ...candidates(`draft:${batch}`).filter((candidate) => candidate !== seed)], [seed, batch]);
+  const choices = useMemo(() => [seed, ...candidates(`${seed}:draft:${batch}`).filter((candidate) => candidate !== seed)], [seed, batch]);
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-2">
