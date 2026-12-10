@@ -288,6 +288,8 @@ class AgentUpdateRequest(BaseModel):
     is_department_lead: bool | None = None
     managed_sections: list[str] | None = None
     auto_continue: bool | None = None
+    avatar_seed: str | None = Field(default=None, min_length=1, max_length=128)
+    avatar_hue: Literal[0, 30, 55, 150, 185, 215, 245, 320] | None = None
     archived: bool | None = None
 
     @field_validator("tool_scope")
@@ -368,6 +370,8 @@ class AgentResponse(BaseModel):
     check_work: dict | None = None
     cache_keep_warm: bool | None = None
     auto_continue: bool = False
+    avatar_seed: str = ""
+    avatar_hue: int | None = None
     connector_scopes: dict | None = None
     connector_account_scopes: dict[str, list[str]] = Field(default_factory=dict)
     # {"gmail": {account id: {"percent": 1-100, "pins": [...]}}}; never the seed. No entry means the whole mailbox.

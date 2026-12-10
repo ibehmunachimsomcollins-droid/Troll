@@ -646,6 +646,8 @@ async def _apply_update(
             "is_department_lead",
             "managed_sections",
             "auto_continue",
+            "avatar_seed",
+            "avatar_hue",
         )
         if field in payload.model_fields_set
     }

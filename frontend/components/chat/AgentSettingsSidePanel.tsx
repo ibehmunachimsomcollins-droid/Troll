@@ -76,6 +76,7 @@ import { WorkspaceRoutines } from "./WorkspaceRoutines";
 import { AgentOverviewSection } from "./agents/AgentOverviewSection";
 import { AgentImage } from "./AgentImage";
 import { AgentImageGenerator } from "./AgentImageGenerator";
+import { AgentAppearancePicker } from "./AgentAppearancePicker";
 import { type EditorSection } from "./agents/AgentSettingsSections";
 import { CheckWorkSetting } from "./agents/CheckWorkSetting";
 import { ConnectedAppsSection } from "./agents/ConnectedAppsSection";
@@ -451,13 +452,14 @@ export function AgentSettingsAccordion({
             <section aria-labelledby="agent-appearance-heading" className="rounded-xl border border-line/70 bg-surface p-3.5">
               <div className="mb-3 flex items-center gap-3">
                 <div className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-accent/10 ring-1 ring-accent/20">
-                  <AgentImage agentId={agent.id} name={agent.name} size="lg" />
+                  <AgentImage agentId={agent.id} name={agent.name} size="lg" seed={agent.avatar_seed} hue={agent.avatar_hue} />
                 </div>
                 <div className="min-w-0">
                   <h3 id="agent-appearance-heading" className="text-sm font-semibold text-ink">AI appearance</h3>
                   <p className="mt-0.5 text-xs leading-relaxed text-muted">Create a distinct visual identity for this agent. Preview generated artwork before saving it.</p>
                 </div>
               </div>
+              <AgentAppearancePicker agent={agent} onChanged={onChanged} />
               <AgentImageGenerator agent={agent} onChanged={onChanged} />
             </section>
             <div className="space-y-3 rounded-xl border border-line/70 bg-surface p-3.5 text-xs">
@@ -1089,7 +1091,7 @@ export function AgentSettingsSidePanel({
   const header = (
     <header className="flex shrink-0 items-center justify-between gap-2 border-b border-line/70 px-4 py-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
       <div className="flex min-w-0 items-center gap-2">
-        <AgentImage agentId={agent.id} name={agent.name} size="sm" tick={agent.updated_at ?? 0} />
+        <AgentImage agentId={agent.id} name={agent.name} size="sm" tick={agent.updated_at ?? 0} seed={agent.avatar_seed} hue={agent.avatar_hue} />
         {agents.length > 1 && onSelectAgent ? (
           <Select
             aria-label="Select agent to inspect"
