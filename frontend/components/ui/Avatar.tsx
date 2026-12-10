@@ -2,11 +2,10 @@ import { MessageSquare } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { GeneratedAgentAvatar } from "@/components/chat/GeneratedAgentAvatar";
 
-const SIZES = { sm: "size-6 text-[11px]", md: "size-8 text-sm", lg: "size-11 text-lg" } as const;
+const SIZES = { sm: "size-6", md: "size-8", lg: "size-11" } as const;
 const ICONS = { sm: 12, md: 16, lg: 22 } as const;
 
-// An agent's picture: its first letter on a colour derived from its id. With no agent
-// (a plain chat) it shows a neutral chat glyph. Decorative: the name is always printed beside it.
+// Agent avatars use a stable generated character; plain chats keep the neutral glyph.
 export function Avatar({
   agentId,
   name,
@@ -14,7 +13,7 @@ export function Avatar({
   className,
   seed,
   hue,
-  mood,
+  mood = "idle",
 }: {
   agentId: number | null;
   name?: string | null;
@@ -24,21 +23,21 @@ export function Avatar({
   hue?: number | null;
   mood?: "idle" | "working" | "waiting" | "failed" | "responded";
 }) {
-  const base = "inline-flex shrink-0 select-none items-center justify-center rounded-full font-semibold";
   if (agentId === null) {
     return (
-      <span aria-hidden="true" className={cn(base, "bg-inset text-muted", SIZES[size], className)}>
+      <span aria-hidden="true" className={cn("inline-flex shrink-0 items-center justify-center rounded-full bg-inset text-muted", SIZES[size], className)}>
         <MessageSquare size={ICONS[size]} />
       </span>
     );
   }
   return (
-    <span
-      aria-hidden="true"
-      style={{ backgroundColor: identityVar(agentId) }}
-      className={cn(base, "text-white", SIZES[size], className)}
-    >
-      {initialOf(name)}
-    </span>
+    <GeneratedAgentAvatar
+      seed={seed || `agent:${agentId}`}
+      hue={hue ?? null}
+      size={size}
+      label={name ?? "Agent"}
+      className={className}
+      mood={mood}
+    />
   );
 }

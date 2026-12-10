@@ -14,7 +14,7 @@ function hash(value: string) {
   return n >>> 0;
 }
 
-export function GeneratedAgentAvatar({ seed, hue, size = "md", label, mood = "idle" }: {
+export function GeneratedAgentAvatar({ seed, hue, size = "md", label, mood = "idle", className }: {
   seed: string; hue: number | null; size?: "sm" | "md" | "lg"; label?: string; className?: string; mood?: "idle" | "working" | "waiting" | "failed" | "responded";
 }) {
   const profile = useMemo(() => {

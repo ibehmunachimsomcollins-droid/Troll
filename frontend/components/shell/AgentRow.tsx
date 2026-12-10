@@ -307,7 +307,7 @@ export function AgentRow({
   const rowBody = (
     <>
       <span className="relative shrink-0">
-        <Avatar agentId={agent.id} name={agent.name} size="md" />
+        <AgentImage agentId={agent.id} name={agent.name} size="md" tick={agent.updated_at ?? 0} seed={agent.avatar_seed} hue={agent.avatar_hue} mood={avatarMood} />
         <span
           aria-hidden="true"
           title={`Engine: ${agent.provider}`}
