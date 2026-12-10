@@ -1,7 +1,7 @@
 // Small generated character avatars shared by the agent list and editor.
 import Feather from '@expo/vector-icons/Feather';
 import { Image, StyleSheet, View } from 'react-native';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 import { radius, useStyles, useTheme, type Palette } from '@/lib/theme';
 
@@ -32,8 +32,8 @@ export function Avatar({ agentId, size = 'md', seed, hue, imageSource }: {
   const styles = useStyles(createStyles);
   const theme = useTheme();
   const box = SIZES[size];
-  const [imageFailed, setImageFailed] = useState(false);
-  useEffect(() => setImageFailed(false), [imageSource?.uri]);
+  const [failedImageUri, setFailedImageUri] = useState<string | null>(null);
+  const imageFailed = imageSource?.uri === failedImageUri;
   if (agentId === null) {
     return (
       <View accessible={false} importantForAccessibility="no-hide-descendants" style={[styles.base, { width: box, height: box }, styles.neutral]}>
@@ -42,7 +42,7 @@ export function Avatar({ agentId, size = 'md', seed, hue, imageSource }: {
     );
   }
   if (imageSource && !imageFailed) {
-    return <Image source={imageSource} resizeMode="cover" onError={() => setImageFailed(true)}
+    return <Image source={imageSource} resizeMode="cover" onError={() => setFailedImageUri(imageSource?.uri ?? null)}
       accessibilityIgnoresInvertColors accessible={false}
       style={{ width: box, height: box, borderRadius: radius.round }} />;
   }
