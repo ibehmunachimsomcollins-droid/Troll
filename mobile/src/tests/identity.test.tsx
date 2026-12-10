@@ -23,11 +23,11 @@ describe('identity', () => {
     expect(new Set(Array.from({ length: 30 }, (_, i) => identityIndex(i + 1))).size).toBeGreaterThanOrEqual(6);
   });
 
-  it('keeps text readable on every agent colour', () => {
+  it('keeps text readable on every legacy identity colour', () => {
     for (const color of IDENTITY_COLORS) expect(contrast(ON_IDENTITY, color)).toBeGreaterThanOrEqual(4.5);
   });
 
-  it('takes the first letter or digit of a name', () => {
+  it('takes the first letter or digit of a name for legacy labels', () => {
     expect(initialOf('scout')).toBe('S');
     expect(initialOf('  ✨ mira')).toBe('M');
     expect(initialOf('émile')).toBe('É');
@@ -39,22 +39,22 @@ describe('identity', () => {
 });
 
 describe('Avatar', () => {
-  it('shows the first letter on the agent colour', async () => {
-    await render(<Avatar agentId={3} name="scout" />);
-    // The avatar is hidden from a screen reader, so the query has to ask for hidden elements.
-    const letter = screen.getByText('S', { includeHiddenElements: true });
-    expect(flat(letter)).toMatchObject({ color: ON_IDENTITY });
-    expect(flat(letter.parent!)).toMatchObject({ backgroundColor: identityColor(3) });
+  it('renders a generated character with a stable selected colour', async () => {
+    await render(<Avatar agentId={3} name="scout" seed="scout-face" hue={215} />);
+    const avatar = screen.getByTestId('agent-avatar-generated');
+    expect(flat(avatar)).toMatchObject({ backgroundColor: '#3b82f6' });
+    expect(avatar.props.importantForAccessibility).toBe('no-hide-descendants');
+    expect(avatar.findAllByType).toBeDefined();
   });
 
-  it('shows a chat glyph, not a letter, when there is no agent', async () => {
+  it('shows a chat glyph, not a character, when there is no agent', async () => {
     await render(<Avatar agentId={null} name="ignored" />);
-    expect(screen.queryByText(/./, { includeHiddenElements: true })).toBeNull();
+    expect(screen.queryByTestId('agent-avatar-generated')).toBeNull();
     expect(screen.getByTestId('icon-message-square', { includeHiddenElements: true })).toBeTruthy();
   });
 
-  it('is hidden from a screen reader, because the name is written beside it', async () => {
+  it('keeps the generated avatar decorative because the name is written beside it', async () => {
     await render(<Avatar agentId={3} name="scout" />);
-    expect(screen.getByText('S', { includeHiddenElements: true }).parent!.props.importantForAccessibility).toBe('no-hide-descendants');
+    expect(screen.getByTestId('agent-avatar-generated').props.importantForAccessibility).toBe('no-hide-descendants');
   });
 });

@@ -42,7 +42,7 @@ export function Avatar({ agentId, size = 'md', seed, hue }: {
   const radiusValue = profile % 3 === 0 ? box / 2 : box * 0.32;
   const eyeSize = Math.max(2.5, box * 0.1);
   return (
-    <View accessible={false} importantForAccessibility="no-hide-descendants"
+    <View testID="agent-avatar-generated" accessible={false} importantForAccessibility="no-hide-descendants"
       style={[styles.base, { width: box, height: box, backgroundColor: color, borderRadius: radiusValue }]}>
       <View style={[styles.eyes, { gap: box * 0.17, marginTop: box * 0.04 }]}>
         <View style={[styles.eye, { width: eyeSize, height: eyeSize }]} />

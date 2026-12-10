@@ -223,6 +223,7 @@ export default function AgentEditor() {
             value={draft.name}
             onChangeText={(text) => {
               set('name', text);
+              if (draft.avatar_seed === 'agent:new') set('avatar_seed', `agent:${text.trim() || 'new'}`);
               setNameTaken(null);
             }}
             placeholder="Code reviewer"
