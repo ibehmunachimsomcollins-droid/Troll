@@ -91,6 +91,8 @@ describe('toCreateBody', () => {
       model: null,
       approval_mode: 'ask',
       memory_enabled: true,
+      avatar_seed: "agent:new",
+      avatar_hue: null,
     });
   });
 
@@ -113,6 +115,10 @@ describe('toCreateBody', () => {
     expect(toCreateBody({ ...EMPTY_DRAFT, name: 'a', fallback_model: 'm' })).not.toHaveProperty('fallback_model');
   });
 
+  it('sends a generated avatar seed and colour on creation', () => {
+    expect(toCreateBody({ ...EMPTY_DRAFT, name: 'Ada', avatar_seed: 'face-2', avatar_hue: 215 })).toMatchObject({ avatar_seed: 'face-2', avatar_hue: 215 });
+  });
+
   it('includes reasoning effort when configured', () => {
     expect(toCreateBody({ ...EMPTY_DRAFT, name: 'Ada', effort: 'high' })).toMatchObject({
       name: 'Ada',
@@ -130,6 +136,10 @@ describe('toUpdateBody', () => {
 
   it('sends only what changed, so a setting the phone cannot change is never sent', () => {
     expect(toUpdateBody({ ...original, instructions: 'New.', approval_mode: 'ask' }, original)).toEqual({ instructions: 'New.', approval_mode: 'ask' });
+  });
+
+  it('sends only changed avatar appearance fields', () => {
+    expect(toUpdateBody({ ...original, avatar_seed: 'new-face', avatar_hue: 320 }, original)).toEqual({ avatar_seed: 'new-face', avatar_hue: 320 });
   });
 
   it('includes updated reasoning effort', () => {
