@@ -500,6 +500,8 @@ async def create_agent(payload: AgentCreateRequest, request: Request, rt: Thread
                 is_department_lead=payload.is_department_lead,
                 managed_sections=payload.managed_sections,
                 auto_continue=payload.auto_continue,
+                avatar_seed=payload.avatar_seed,
+                avatar_hue=payload.avatar_hue,
                 make_lead=payload.make_lead,
             )
     except store.AgentNameTaken:

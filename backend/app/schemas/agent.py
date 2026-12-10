@@ -206,6 +206,8 @@ class AgentCreateRequest(BaseModel):
     is_department_lead: bool = False
     managed_sections: list[str] | None = None
     auto_continue: bool = False
+    avatar_seed: str = Field(default="", max_length=128)
+    avatar_hue: Literal[0, 30, 55, 150, 185, 215, 245, 320] | None = None
 
     @field_validator("tool_scope")
     @classmethod

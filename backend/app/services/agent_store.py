@@ -58,6 +58,8 @@ _EDITABLE = (
     "is_department_lead",
     "managed_sections",
     "auto_continue",
+    "avatar_seed",
+    "avatar_hue",
 )
 
 
@@ -130,6 +132,8 @@ async def create_agent(
     is_department_lead: bool = False,
     managed_sections: list[str] | None = None,
     auto_continue: bool = False,
+    avatar_seed: str = "",
+    avatar_hue: int | None = None,
 ) -> Agent:
     """Raises ValueError (blank name, unknown approval mode) or AgentNameTaken."""
     name = name.strip()
@@ -172,6 +176,8 @@ async def create_agent(
         is_department_lead=is_department_lead,
         managed_sections=list(managed_sections) if managed_sections is not None else None,
         auto_continue=bool(auto_continue),
+        avatar_seed=avatar_seed,
+        avatar_hue=avatar_hue,
         created_at=now,
         updated_at=now,
     )
