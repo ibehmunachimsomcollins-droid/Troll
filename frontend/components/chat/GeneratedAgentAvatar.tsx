@@ -36,6 +36,28 @@ export function GeneratedAgentAvatar({ seed, hue, size = "md", label, mood = "id
     <path key="shape" d="M50 7 C67 7 78 16 85 31 L94 55 C98 72 82 93 60 94 L36 94 C15 91 3 73 7 53 L15 28 C22 14 34 7 50 7Z" />,
   ][profile.shape];
   const eyeY = 45;
+  const eyes = mood === "waiting"
+    ? <><circle cx="36" cy="43" r="5" fill="#172033"/><circle cx="64" cy="43" r="5" fill="#172033"/></>
+    : mood === "failed"
+      ? <><path d="M29 46 L43 42" stroke="#172033" strokeWidth="4" strokeLinecap="round"/><path d="M57 42 L71 46" stroke="#172033" strokeWidth="4" strokeLinecap="round"/></>
+      : mood === "working"
+        ? <><circle cx="36" cy="45" r="4.5" fill="#172033"/><circle cx="64" cy="45" r="4.5" fill="#172033"/><circle cx="38" cy="43" r="1.5" fill="white"/><circle cx="66" cy="43" r="1.5" fill="white"/></>
+        : profile.eyes === 0
+          ? <><circle cx="36" cy={eyeY} r="4.5" fill="#172033"/><circle cx="64" cy={eyeY} r="4.5" fill="#172033"/></>
+          : profile.eyes === 1
+            ? <><path d="M29 45 Q36 38 43 45" stroke="#172033" strokeWidth="4" strokeLinecap="round" fill="none"/><circle cx="64" cy={eyeY} r="4.5" fill="#172033"/></>
+            : <><circle cx="36" cy={eyeY} r="5.5" fill="#172033"/><circle cx="64" cy={eyeY} r="5.5" fill="#172033"/><circle cx="38" cy="43" r="1.8" fill="white"/><circle cx="66" cy="43" r="1.8" fill="white"/></>;
+  const mouth = mood === "failed"
+    ? <path d="M39 70 Q50 58 61 70" stroke="#172033" strokeWidth="3.5" strokeLinecap="round" fill="none"/>
+    : mood === "responded"
+      ? <path d="M36 62 Q50 78 64 62" stroke="#172033" strokeWidth="3.5" strokeLinecap="round" fill="none"/>
+      : mood === "waiting"
+        ? <ellipse cx="50" cy="66" rx="4.5" ry="6" fill="#172033"/>
+        : profile.mouth === 0
+          ? <path d="M39 64 Q50 72 61 64" stroke="#172033" strokeWidth="3.5" strokeLinecap="round" fill="none"/>
+          : profile.mouth === 1
+            ? <path d="M40 65 Q50 61 60 65" stroke="#172033" strokeWidth="3.5" strokeLinecap="round" fill="none"/>
+            : <ellipse cx="50" cy="66" rx="5" ry="6" fill="#172033"/>;
   return (
     <span role="img" aria-label={label ? `${label} avatar` : "Generated agent avatar"}
       className={`agent-avatar-generated inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full ${className ?? ""}`}
@@ -45,12 +67,8 @@ export function GeneratedAgentAvatar({ seed, hue, size = "md", label, mood = "id
         <defs><linearGradient id={`avatar-${hash(seed)}`} x1="0" y1="0" x2="1" y2="1"><stop stopColor={profile.color}/><stop offset="1" stopColor={profile.accent}/></linearGradient></defs>
         <g fill={`url(#avatar-${hash(seed)})`}>{shape}</g>
         <path d="M20 66 Q50 91 80 66" fill="white" opacity=".12"/>
-        {profile.eyes === 0 ? <><circle cx="36" cy={eyeY} r="4.5" fill="#172033"/><circle cx="64" cy={eyeY} r="4.5" fill="#172033"/></> :
-          profile.eyes === 1 ? <><path d="M29 45 Q36 38 43 45" stroke="#172033" strokeWidth="4" strokeLinecap="round" fill="none"/><circle cx="64" cy={eyeY} r="4.5" fill="#172033"/></> :
-          <><circle cx="36" cy={eyeY} r="5.5" fill="#172033"/><circle cx="64" cy={eyeY} r="5.5" fill="#172033"/><circle cx="38" cy="43" r="1.8" fill="white"/><circle cx="66" cy="43" r="1.8" fill="white"/></>}
-        {profile.mouth === 0 ? <path d="M39 64 Q50 72 61 64" stroke="#172033" strokeWidth="3.5" strokeLinecap="round" fill="none"/> :
-          profile.mouth === 1 ? <path d="M40 65 Q50 61 60 65" stroke="#172033" strokeWidth="3.5" strokeLinecap="round" fill="none"/> :
-          <ellipse cx="50" cy="66" rx="5" ry="6" fill="#172033"/>}
+        {eyes}
+        {mouth}
         <circle cx="25" cy="59" r="5" fill="#fff" opacity=".18"/><circle cx="75" cy="59" r="5" fill="#fff" opacity=".18"/>
       </svg>
     </span>
