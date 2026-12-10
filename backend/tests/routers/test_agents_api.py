@@ -469,3 +469,24 @@ async def test_agent_sections_folders_and_main_thread(api):
     removed = await api.post("/api/v1/agents/sidebar-sections/remove", json={"name": "Engineering"})
     assert removed.status_code == 200 and removed.json()["sections"] == ["Personal"]
     assert (await api.get(f"/api/v1/agents/{created['id']}")).json()["section"] is None
+
+
+async def test_generated_avatar_identity_is_saved_and_validated(api):
+    created = await make(api, avatar_key="agent:stable-character", avatar_hue=215)
+    assert created["avatar_key"] == "agent:stable-character"
+    assert created["avatar_hue"] == 215
+
+    changed = await api.patch(
+        f"/api/v1/agents/{created['id']}",
+        json={"avatar_key": "agent:second-character", "avatar_hue": 280},
+    )
+    assert changed.status_code == 200, changed.text
+    assert changed.json()["avatar_key"] == "agent:second-character"
+    assert changed.json()["avatar_hue"] == 280
+
+    automatic = await api.patch(f"/api/v1/agents/{created['id']}", json={"avatar_hue": None})
+    assert automatic.status_code == 200, automatic.text
+    assert automatic.json()["avatar_hue"] is None
+
+    assert (await api.patch(f"/api/v1/agents/{created['id']}", json={"avatar_hue": 42})).status_code == 422
+    assert (await api.patch(f"/api/v1/agents/{created['id']}", json={"avatar_key": ""})).status_code == 422

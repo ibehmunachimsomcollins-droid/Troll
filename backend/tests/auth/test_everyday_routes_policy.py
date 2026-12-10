@@ -24,6 +24,7 @@ ATTACHMENT = "0123456789abcdef0123456789abcdef"
     "method,path",
     [
         ("GET", "/api/v1/search"),
+        ("GET", "/api/v1/agents/3/avatar"),
         ("POST", "/api/v1/threads/3/attachments"),
         ("GET", f"/api/v1/threads/3/attachments/{ATTACHMENT}"),
     ],
@@ -41,6 +42,8 @@ def test_chatting_routes_are_in_the_chat_scope(method, path):
         ("GET", "/api/v1/usage.csv"),
         ("GET", "/api/v1/threads/3/attachments/../../files"),
         ("DELETE", f"/api/v1/threads/3/attachments/{ATTACHMENT}"),
+        ("PUT", "/api/v1/agents/3/avatar"),
+        ("DELETE", "/api/v1/agents/3/avatar"),
     ],
 )
 def test_zip_and_usage_are_admin_only(method, path):

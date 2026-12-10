@@ -116,7 +116,7 @@ export default function Agents() {
                 style={({ pressed }) => [styles.rowMain, pressed && styles.pressed]}
                 onPress={() => router.push({ pathname: '/agents/[id]', params: { id: String(item.id) } })}
               >
-                <Avatar agentId={item.id} name={item.name} />
+                <Avatar agentId={item.id} name={item.name} seed={item.avatar_key} hue={item.avatar_hue} imageSource={api?.agentAvatarSource?.(item.id)} />
                 <View style={styles.rowText}>
                   <Text style={styles.name} numberOfLines={1}>
                     {item.name}

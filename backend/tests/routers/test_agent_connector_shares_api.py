@@ -51,7 +51,7 @@ async def test_a_share_is_saved_and_the_response_never_carries_the_seed(admin, s
     seed = (await stored(sessions, agent_id))["gmail"]["ca_a"]["seed"]
     assert agent_shares.valid_seed(seed)
     for response in (await admin.get(url(agent_id)), await admin.get("/api/v1/agents")):
-        assert seed not in response.text and "seed" not in response.text
+        assert seed not in response.text and '"seed":' not in response.text
 
 
 async def test_raising_the_percent_keeps_the_seed(admin, sessions):

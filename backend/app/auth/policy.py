@@ -87,6 +87,8 @@ CHAT_ROUTES: tuple[tuple[frozenset[str], re.Pattern[str]], ...] = tuple(
         ({"GET"}, f"/threads/{_ID}/attachments/[0-9a-f]{{32}}"),
         ({"GET"}, "/agents"),
         ({"GET"}, f"/agents/{_ID}"),
+        # Agent pictures are safe to display on paired chat devices; writes and generated-image management stay admin-only.
+        ({"GET"}, f"/agents/{_ID}/avatar"),
         ({"GET"}, "/engines"),
         ({"GET"}, "/engines/[A-Za-z0-9_-]+"),
         ({"GET"}, "/providers"),
