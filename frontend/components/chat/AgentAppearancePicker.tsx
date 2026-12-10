@@ -44,6 +44,17 @@ function hueFromHex(hex: string): number {
   let h = max === r ? ((g - b) / delta) % 6 : max === g ? (b - r) / delta + 2 : (r - g) / delta + 4;
   return Math.round((h * 60 + 360) % 360);
 }
+function hueToHex(hue: number | null, seed: string): string {
+  let h = hue;
+  if (h === null) {
+    let hash = 0; for (const char of seed) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
+    h = [0, 30, 55, 100, 150, 185, 215, 245, 280, 320][hash % 10];
+  }
+  const s = 0.82, l = 0.57, c = (1 - Math.abs(2 * l - 1)) * s;
+  const x = c * (1 - Math.abs((h / 60) % 2 - 1)), m = l - c / 2;
+  const [r, g, b] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
+  return "#" + [r, g, b].map((v) => Math.round((v + m) * 255).toString(16).padStart(2, "0")).join("");
+}
 
 function ColourControl({ hue, seed, disabled, onChange }: {
   hue: number | null; seed: string; disabled: boolean; onChange: (value: number | null) => void;
@@ -56,7 +67,7 @@ function ColourControl({ hue, seed, disabled, onChange }: {
           style={{ background: "conic-gradient(#ef4444,#f97316,#eab308,#84cc16,#22c55e,#06b6d4,#3b82f6,#6366f1,#8b5cf6,#d946ef,#ef4444)" }}>
           <span className="size-5 rounded-full border-2 border-white shadow" style={{ background: hueHex(hue, seed) }} />
           <input aria-label="Choose any avatar colour" type="color" disabled={disabled}
-            value={hueHex(hue, seed).startsWith("hsl") ? "#8b5cf6" : hueHex(hue, seed)}
+            value={hueToHex(hue, seed)}
             onChange={(event) => onChange(hueFromHex(event.target.value))}
             className="absolute inset-0 size-full cursor-pointer opacity-0" />
         </label>
