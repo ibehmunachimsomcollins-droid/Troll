@@ -44,7 +44,7 @@ describe('Avatar', () => {
     const avatar = screen.getByTestId('agent-avatar-generated');
     expect(flat(avatar)).toMatchObject({ backgroundColor: '#3b82f6' });
     expect(avatar.props.importantForAccessibility).toBe('no-hide-descendants');
-    expect(avatar.children.length).toBe(2);
+    expect(avatar.children.length).toBe(3);
   });
 
   it('shows a chat glyph, not a character, when there is no agent', async () => {
