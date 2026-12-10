@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
-import { Avatar } from "@/components/ui/Avatar";
 import { GeneratedAgentAvatar } from "./GeneratedAgentAvatar";
 
 // An agent's picture: its generated image when it has one, else the letter avatar.
