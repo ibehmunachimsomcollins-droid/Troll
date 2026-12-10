@@ -1,8 +1,9 @@
 """Owner-scoped onboarding wizard state and its explicit completion action."""
 
+from typing import Literal
+
 from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import BaseModel, ConfigDict, Field, field_validator
-from typing import Literal
 from sqlalchemy.exc import IntegrityError
 
 from app.auth.routes import require_admin
@@ -148,7 +149,16 @@ async def complete(body: VersionedDraft, rt: ThreadRuntime = Depends(get_runtime
         if not draft["create_agent"]:
             return None
         name = draft["name"].strip()
-        agent = Agent(owner_id=rt.owner_id, name=name, instructions=draft["purpose"], provider=draft["provider"], model=draft["model"], approval_mode="ask", avatar_key=draft["avatar_key"], avatar_hue=draft["avatar_hue"])
+        agent = Agent(
+            owner_id=rt.owner_id,
+            name=name,
+            instructions=draft["purpose"],
+            provider=draft["provider"],
+            model=draft["model"],
+            approval_mode="ask",
+            avatar_key=draft["avatar_key"],
+            avatar_hue=draft["avatar_hue"],
+        )
         db.add(agent)
         try:
             await db.flush()
