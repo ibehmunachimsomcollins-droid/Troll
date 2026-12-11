@@ -1,6 +1,6 @@
 import Feather from '@expo/vector-icons/Feather';
 import * as Clipboard from 'expo-clipboard';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Image, type ImageSourcePropType, Pressable, StyleSheet, View } from 'react-native';
 
 import { Text } from '@/components/text';
@@ -12,7 +12,9 @@ import type { TranscriptItem } from '@/lib/transcript';
 import { radius, useStyles, useTheme, type Palette } from '@/lib/theme';
 import { useUserProfile } from '@/lib/user-profile';
 
-export type Row = TranscriptItem | { kind: 'typing'; key: string; text: string };
+export type Row =
+  | TranscriptItem
+  | { kind: 'typing'; key: string; text: string; startedAt?: number; runningTools?: { name: string; summary: string }[] };
 
 const APPROVAL_WORDS: Record<string, string> = {
   pending: 'Waiting for your approval',
@@ -80,9 +82,62 @@ function CopyButton({ text, label = 'Copy' }: { text: string; label?: string }) 
       accessibilityLabel={copied ? 'Copied' : label}
       hitSlop={8}
       onPress={() => void copy()}
-      style={[styles.actionButton, copied && styles.actionButtonActiveSuccess]}>
+      style={[styles.actionButton, copied && styles.actionButtonActiveSuccess]}
+    >
       <Feather name={copied ? 'check' : 'copy'} size={13} color={copied ? theme.success : theme.muted} />
     </Pressable>
+  );
+}
+
+/** Live “Thinking for Xs” indicator with optional running tools list. */
+function ThinkingRow({
+  text,
+  startedAt,
+  runningTools = [],
+}: {
+  text: string;
+  startedAt?: number;
+  runningTools?: { name: string; summary: string }[];
+}) {
+  const styles = useStyles(createStyles);
+  const [elapsed, setElapsed] = useState(0);
+
+  useEffect(() => {
+    if (!startedAt) return;
+    const tick = () => setElapsed(Math.max(0, Math.floor((Date.now() - startedAt) / 1000)));
+    tick();
+    const id = setInterval(tick, 1000);
+    return () => clearInterval(id);
+  }, [startedAt]);
+
+  const label =
+    startedAt && elapsed > 0
+      ? `Thinking for ${elapsed}s`
+      : text?.trim()
+        ? text
+        : 'Thinking…';
+
+  return (
+    <View style={[styles.bubble, styles.assistant, styles.thinkingBox]}>
+      <View style={styles.thinkingHeader}>
+        <View style={styles.thinkingDot} />
+        <Text style={styles.thinkingLabel}>{label}</Text>
+      </View>
+      {runningTools.length > 0 ? (
+        <View style={styles.toolList}>
+          {runningTools.map((tool, index) => (
+            <Text key={`${tool.name}-${index}`} style={styles.toolLine} numberOfLines={1}>
+              … {tool.summary || tool.name}
+            </Text>
+          ))}
+        </View>
+      ) : null}
+      {text && text !== label && text.trim() ? (
+        <Text style={styles.assistantText} numberOfLines={4}>
+          {text}
+        </Text>
+      ) : null}
+    </View>
   );
 }
 
@@ -132,7 +187,8 @@ export function TranscriptRow({ row, attachmentSource, reaction = null, onReact,
                       styles.actionButton,
                       reaction === 'thumbs_up' && styles.actionButtonActiveSuccess,
                       (disabled || !onReact) && styles.actionButtonDisabled,
-                    ]}>
+                    ]}
+                  >
                     <Feather
                       name="thumbs-up"
                       size={13}
@@ -150,7 +206,8 @@ export function TranscriptRow({ row, attachmentSource, reaction = null, onReact,
                       styles.actionButton,
                       reaction === 'thumbs_down' && styles.actionButtonActiveDanger,
                       (disabled || !onReact) && styles.actionButtonDisabled,
-                    ]}>
+                    ]}
+                  >
                     <Feather
                       name="thumbs-down"
                       size={13}
@@ -167,9 +224,11 @@ export function TranscriptRow({ row, attachmentSource, reaction = null, onReact,
     }
     case 'typing':
       return (
-        <View style={[styles.bubble, styles.assistant]}>
-          <Text style={styles.assistantText}>{row.text}</Text>
-        </View>
+        <ThinkingRow
+          text={row.text}
+          startedAt={row.startedAt}
+          runningTools={row.runningTools}
+        />
       );
     case 'tool':
       return (
@@ -189,13 +248,17 @@ export function TranscriptRow({ row, attachmentSource, reaction = null, onReact,
     case 'turn_end':
       return (
         <Text style={styles.line}>
-          {row.status === 'failed' ? `The answer failed${row.error ? `: ${row.error}` : '.'}` : row.status === 'cancelled' ? 'Stopped.' : 'The answer was interrupted.'}
+          {row.status === 'failed'
+            ? `The answer failed${row.error ? `: ${row.error}` : '.'}`
+            : row.status === 'cancelled'
+              ? 'Stopped.'
+              : 'The answer was interrupted.'}
         </Text>
       );
     case 'note':
       return <Text style={styles.line}>{row.text}</Text>;
     default:
-      return <Text style={styles.line}>An update this version of the app cannot show ({row.type}).</Text>;
+      return <Text style={styles.line}>An update this version of the app cannot show ({(row as any).type}).</Text>;
   }
 }
 
@@ -228,11 +291,27 @@ const createStyles = (p: Palette) =>
     assistantText: { color: p.text, fontSize: 16, lineHeight: 22 },
     files: { gap: 6, marginBottom: 6 },
     thumb: { width: 180, height: 180, borderRadius: radius.field, backgroundColor: p.surface },
-    fileChip: { color: p.text, fontSize: 13, backgroundColor: p.surface, borderRadius: radius.field, paddingHorizontal: 8, paddingVertical: 4, overflow: 'hidden' },
+    fileChip: {
+      color: p.text,
+      fontSize: 13,
+      backgroundColor: p.surface,
+      borderRadius: radius.field,
+      paddingHorizontal: 8,
+      paddingVertical: 4,
+      overflow: 'hidden',
+    },
     muted: { color: p.muted, fontSize: 12, marginTop: 4 },
-    line: { color: p.muted, fontSize: 13, marginVertical: 3, paddingHorizontal: 4 },
-    approval: { alignSelf: 'stretch', borderWidth: 1, borderColor: p.warnBorder, backgroundColor: p.warnBackground, borderRadius: radius.field, padding: 10, marginVertical: 6 },
-    approvalTitle: { color: p.warnText, fontSize: 13, fontWeight: '700', marginBottom: 2 },
+    line: { color: p.muted, fontSize: 14, marginVertical: 3, paddingHorizontal: 4, fontWeight: '500' },
+    approval: {
+      alignSelf: 'stretch',
+      borderWidth: 1,
+      borderColor: p.warnBorder,
+      backgroundColor: p.warnBackground,
+      borderRadius: radius.field,
+      padding: 10,
+      marginVertical: 6,
+    },
+    approvalTitle: { color: p.warnText, fontSize: 14, fontWeight: '700', marginBottom: 2 },
     assistantFooter: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -289,8 +368,42 @@ const createStyles = (p: Palette) =>
       borderColor: p.border,
     },
     dateDividerText: {
-      fontSize: 11,
-      fontWeight: '500',
+      fontSize: 12,
+      fontWeight: '600',
       color: p.muted,
+    },
+    // Thinking indicator
+    thinkingBox: {
+      backgroundColor: p.surface,
+      borderRadius: radius.card,
+      paddingHorizontal: 14,
+      paddingVertical: 12,
+      marginVertical: 6,
+      gap: 6,
+    },
+    thinkingHeader: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 8,
+    },
+    thinkingDot: {
+      width: 8,
+      height: 8,
+      borderRadius: 4,
+      backgroundColor: p.accent,
+    },
+    thinkingLabel: {
+      fontSize: 15,
+      fontWeight: '600',
+      color: p.text,
+    },
+    toolList: {
+      gap: 3,
+      paddingLeft: 16,
+    },
+    toolLine: {
+      fontSize: 13,
+      color: p.muted,
+      fontWeight: '500',
     },
   });
