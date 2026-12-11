@@ -5,9 +5,6 @@ import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { Text, TextInput } from '@/components/text';
 import { radius, touch, useStyles, useTheme, type Palette } from '@/lib/theme';
 
-// The few controls the agent and room forms are made of, in the app's own theme and with 44 point touch targets.
-
-/** A label above a control, with an optional note, a counter and an error. Reads as one group to a screen reader. */
 export function Field({ label, helper, error, counter, children }: { label: string; helper?: string; error?: string | null; counter?: string; children: ReactNode }) {
   const styles = useStyles(createStyles);
   return (
@@ -18,9 +15,7 @@ export function Field({ label, helper, error, counter, children }: { label: stri
       </View>
       {children}
       {error ? (
-        <Text style={styles.error} accessibilityRole="alert">
-          {error}
-        </Text>
+        <Text style={styles.error} accessibilityRole="alert">{error}</Text>
       ) : helper ? (
         <Text style={styles.helper}>{helper}</Text>
       ) : null}
@@ -28,7 +23,6 @@ export function Field({ label, helper, error, counter, children }: { label: stri
   );
 }
 
-/** A text box. `lines` above 1 makes it a taller, multi-line box. */
 export function FormInput({ lines = 1, invalid, ...props }: TextInputProps & { lines?: number; invalid?: boolean }) {
   const styles = useStyles(createStyles);
   const theme = useTheme();
@@ -47,13 +41,10 @@ export function FormInput({ lines = 1, invalid, ...props }: TextInputProps & { l
 export function SectionTitle({ children }: { children: string }) {
   const styles = useStyles(createStyles);
   return (
-    <Text accessibilityRole="header" style={styles.section}>
-      {children}
-    </Text>
+    <Text accessibilityRole="header" style={styles.section}>{children}</Text>
   );
 }
 
-/** A switch with its label and an optional note. The whole row is the target. */
 export function SwitchRow({ label, helper, value, onValueChange }: { label: string; helper?: string; value: boolean; onValueChange: (value: boolean) => void }) {
   const styles = useStyles(createStyles);
   const theme = useTheme();
@@ -70,7 +61,6 @@ export function SwitchRow({ label, helper, value, onValueChange }: { label: stri
 
 export type Option<T extends string> = { value: T; label: string; description?: string; disabled?: boolean; note?: string | null };
 
-/** One choice out of a few, each with its explanation (how an agent asks before it acts). */
 export function RadioGroup<T extends string>({ label, options, value, onChange }: { label: string; options: Option<T>[]; value: T; onChange: (value: T) => void }) {
   const styles = useStyles(createStyles);
   return (
@@ -100,121 +90,54 @@ export function RadioGroup<T extends string>({ label, options, value, onChange }
   );
 }
 
-/** A row that opens a list of choices in a sheet from the bottom of the screen, and shows the one chosen. */
 export function PickerField<T extends string>({
-  label,
-  title,
-  valueLabel,
-  options,
-  value,
-  onChange,
-  disabled,
-  searchable,
-  searchPlaceholder,
+  label, title, valueLabel, options, value, onChange, disabled, searchable, searchPlaceholder,
 }: {
-  label: string;
-  title: string;
-  valueLabel: string;
-  options: Option<T>[];
-  value: T | null;
-  onChange: (value: T) => void;
-  disabled?: boolean;
-  searchable?: boolean;
-  searchPlaceholder?: string;
+  label: string; title: string; valueLabel: string; options: Option<T>[]; value: T | null; onChange: (value: T) => void; disabled?: boolean; searchable?: boolean; searchPlaceholder?: string;
 }) {
   const styles = useStyles(createStyles);
   const theme = useTheme();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
-
   const filteredOptions = useMemo(() => {
     if (!searchable || !query.trim()) return options;
     const q = query.toLowerCase().trim();
     return options.filter((option) =>
-      option.label.toLowerCase().includes(q) ||
-      option.value.toLowerCase().includes(q) ||
-      (option.note && option.note.toLowerCase().includes(q)) ||
-      (option.description && option.description.toLowerCase().includes(q))
+      option.label.toLowerCase().includes(q) || option.value.toLowerCase().includes(q) ||
+      (option.note && option.note.toLowerCase().includes(q)) || (option.description && option.description.toLowerCase().includes(q))
     );
   }, [options, searchable, query]);
-
-  const handleClose = () => {
-    setOpen(false);
-    setQuery('');
-  };
-
+  const handleClose = () => { setOpen(false); setQuery(''); };
   return (
     <>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={`${label}, ${valueLabel}`}
-        accessibilityHint="Opens a list to choose from"
-        disabled={disabled}
-        style={({ pressed }) => [styles.picker, pressed && styles.pressed, disabled && styles.disabled]}
-        onPress={() => setOpen(true)}
-      >
-        <Text style={styles.pickerValue} numberOfLines={1}>
-          {valueLabel}
-        </Text>
+      <Pressable accessibilityRole="button" accessibilityLabel={`${label}, ${valueLabel}`} accessibilityHint="Opens a list to choose from" disabled={disabled} style={({ pressed }) => [styles.picker, pressed && styles.pressed, disabled && styles.disabled]} onPress={() => setOpen(true)}>
+        <Text style={styles.pickerValue} numberOfLines={1}>{valueLabel}</Text>
         <Text style={styles.chevron}>▾</Text>
       </Pressable>
       <Modal visible={open} transparent animationType="slide" onRequestClose={handleClose} statusBarTranslucent>
         <KeyboardAvoidingView style={styles.modalKeyboardAvoiding} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
           <Pressable accessibilityLabel="Close" style={styles.scrim} onPress={handleClose} />
           <View style={styles.sheet} accessibilityViewIsModal>
-          <Text accessibilityRole="header" style={styles.sheetTitle}>
-            {title}
-          </Text>
-          {searchable ? (
-            <View style={styles.searchBoxContainer}>
-              <TextInput
-                accessibilityLabel={searchPlaceholder ?? `Search ${title}`}
-                style={styles.searchBoxInput}
-                placeholder={searchPlaceholder ?? `Search ${title}...`}
-                placeholderTextColor={theme.muted}
-                value={query}
-                onChangeText={setQuery}
-                autoCapitalize="none"
-                autoCorrect={false}
-                clearButtonMode="while-editing"
-                returnKeyType="search"
-              />
-            </View>
-          ) : null}
-          <FlatList
-            data={filteredOptions}
-            keyExtractor={(option) => option.value}
-            keyboardShouldPersistTaps="handled"
-            ListEmptyComponent={
-              searchable ? (
-                <View style={styles.emptySearchContainer}>
-                  <Text style={styles.emptySearchText}>No matching options</Text>
-                </View>
-              ) : undefined
-            }
-            renderItem={({ item }) => (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={item.label}
-                accessibilityHint={item.note ?? undefined}
-                accessibilityState={{ selected: item.value === value, disabled: item.disabled }}
-                disabled={item.disabled}
-                style={({ pressed }) => [styles.sheetRow, pressed && styles.pressed, item.disabled && styles.disabled]}
-                onPress={() => {
-                  onChange(item.value);
-                  handleClose();
-                }}
-              >
-                <View style={styles.switchText}>
-                  <Text style={styles.optionLabel}>{item.label}</Text>
-                  {item.note ? <Text style={styles.note}>{item.note}</Text> : null}
-                </View>
-                {item.value === value ? <Text style={{ color: theme.accentText }}>✓</Text> : null}
-              </Pressable>
-            )}
-          />
-          <Button label="Cancel" kind="secondary" onPress={handleClose} />
-        </View>
+            <Text accessibilityRole="header" style={styles.sheetTitle}>{title}</Text>
+            {searchable ? (
+              <View style={styles.searchBoxContainer}>
+                <TextInput accessibilityLabel={searchPlaceholder ?? `Search ${title}`} style={styles.searchBoxInput} placeholder={searchPlaceholder ?? `Search ${title}...`} placeholderTextColor={theme.muted} value={query} onChangeText={setQuery} autoCapitalize="none" autoCorrect={false} clearButtonMode="while-editing" returnKeyType="search" />
+              </View>
+            ) : null}
+            <FlatList data={filteredOptions} keyExtractor={(option) => option.value} keyboardShouldPersistTaps="handled"
+              ListEmptyComponent={searchable ? (<View style={styles.emptySearchContainer}><Text style={styles.emptySearchText}>No matching options</Text></View>) : undefined}
+              renderItem={({ item }) => (
+                <Pressable accessibilityRole="button" accessibilityLabel={item.label} accessibilityHint={item.note ?? undefined} accessibilityState={{ selected: item.value === value, disabled: item.disabled }} disabled={item.disabled} style={({ pressed }) => [styles.sheetRow, pressed && styles.pressed, item.disabled && styles.disabled]} onPress={() => { onChange(item.value); handleClose(); }}>
+                  <View style={styles.switchText}>
+                    <Text style={styles.optionLabel}>{item.label}</Text>
+                    {item.note ? <Text style={styles.note}>{item.note}</Text> : null}
+                  </View>
+                  {item.value === value ? <Text style={{ color: theme.accentText }}>✓</Text> : null}
+                </Pressable>
+              )}
+            />
+            <Button label="Cancel" kind="secondary" onPress={handleClose} />
+          </View>
         </KeyboardAvoidingView>
       </Modal>
     </>
@@ -223,27 +146,15 @@ export function PickerField<T extends string>({
 
 export type SheetAction = { label: string; onPress: () => void };
 
-/** A list of actions in a sheet from the bottom of the screen. Alert.alert shows only three buttons on Android, so a menu of more is made here. */
 export function ActionSheet({ title, actions, onClose }: { title: string; actions: SheetAction[] | null; onClose: () => void }) {
   const styles = useStyles(createStyles);
   return (
     <Modal visible={actions !== null} transparent animationType="slide" onRequestClose={onClose}>
       <Pressable accessibilityLabel="Close" style={styles.scrim} onPress={onClose} />
       <View style={styles.sheet} accessibilityViewIsModal>
-        <Text accessibilityRole="header" style={styles.sheetTitle}>
-          {title}
-        </Text>
+        <Text accessibilityRole="header" style={styles.sheetTitle}>{title}</Text>
         {(actions ?? []).map((action) => (
-          <Pressable
-            key={action.label}
-            accessibilityRole="button"
-            accessibilityLabel={action.label}
-            style={({ pressed }) => [styles.sheetRow, pressed && styles.pressed]}
-            onPress={() => {
-              onClose();
-              action.onPress();
-            }}
-          >
+          <Pressable key={action.label} accessibilityRole="button" accessibilityLabel={action.label} style={({ pressed }) => [styles.sheetRow, pressed && styles.pressed]} onPress={() => { onClose(); action.onPress(); }}>
             <Text style={styles.optionLabel}>{action.label}</Text>
           </Pressable>
         ))}
@@ -253,20 +164,12 @@ export function ActionSheet({ title, actions, onClose }: { title: string; action
   );
 }
 
-/** `spoken` is what a screen reader says when it should say more than the words on the button ("Hold" for which member). */
 export function Button({ label, spoken, onPress, kind = 'primary', busy, disabled }: { label: string; spoken?: string; onPress: () => void; kind?: 'primary' | 'secondary' | 'danger'; busy?: boolean; disabled?: boolean }) {
   const styles = useStyles(createStyles);
   const theme = useTheme();
   const off = disabled || busy;
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={spoken ?? label}
-      accessibilityState={{ disabled: !!off, busy: !!busy }}
-      disabled={off}
-      style={({ pressed }) => [styles.button, kind === 'primary' ? styles.buttonPrimary : kind === 'danger' ? styles.buttonDanger : styles.buttonSecondary, pressed && styles.pressed, off && styles.disabled]}
-      onPress={onPress}
-    >
+    <Pressable accessibilityRole="button" accessibilityLabel={spoken ?? label} accessibilityState={{ disabled: !!off, busy: !!busy }} disabled={off} style={({ pressed }) => [styles.button, kind === 'primary' ? styles.buttonPrimary : kind === 'danger' ? styles.buttonDanger : styles.buttonSecondary, pressed && styles.pressed, off && styles.disabled]} onPress={onPress}>
       {busy ? <ActivityIndicator color={kind === 'primary' ? theme.onAccent : theme.text} /> : <Text style={[styles.buttonText, kind === 'primary' ? styles.buttonTextOn : kind === 'danger' ? styles.buttonTextDanger : null]}>{label}</Text>}
     </Pressable>
   );
@@ -276,18 +179,17 @@ const createStyles = (p: Palette) =>
   StyleSheet.create({
     field: { gap: 6, marginTop: 14 },
     labelRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
-    label: { fontSize: 14, fontWeight: '600', color: p.text },
-    counter: { fontSize: 12, color: p.muted },
-    helper: { fontSize: 13, color: p.muted },
-    note: { fontSize: 13, color: p.notice },
-    error: { fontSize: 13, color: p.danger },
-    // An explicit background also removes the underline Android draws under a text box.
+    label: { fontSize: 15, fontWeight: '700', color: p.text },
+    counter: { fontSize: 13, color: p.muted, fontWeight: '500' },
+    helper: { fontSize: 14, color: p.muted, lineHeight: 19 },
+    note: { fontSize: 14, color: p.notice },
+    error: { fontSize: 14, color: p.danger, fontWeight: '500' },
     input: { backgroundColor: p.background, minHeight: touch.min, borderWidth: 1, borderColor: p.inputBorder, borderRadius: radius.field, paddingHorizontal: 12, paddingVertical: 10, fontSize: 16, color: p.text },
     invalid: { borderColor: p.danger },
-    section: { fontSize: 13, fontWeight: '700', letterSpacing: 0.4, color: p.muted, textTransform: 'uppercase', marginTop: 28 },
+    section: { fontSize: 14, fontWeight: '700', letterSpacing: 0.5, color: p.muted, textTransform: 'uppercase', marginTop: 28 },
     switchRow: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: touch.min, paddingVertical: 8, marginTop: 6 },
     switchText: { flex: 1, gap: 2 },
-    optionLabel: { fontSize: 16, color: p.text },
+    optionLabel: { fontSize: 16, fontWeight: '600', color: p.text },
     group: { gap: 8 },
     radio: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, minHeight: touch.min, padding: 12, borderWidth: 1, borderColor: p.border, borderRadius: radius.field },
     radioSelected: { borderColor: p.accent, backgroundColor: p.surface },
@@ -300,19 +202,9 @@ const createStyles = (p: Palette) =>
     modalKeyboardAvoiding: { flex: 1, justifyContent: 'flex-end' },
     scrim: { flex: 1, backgroundColor: p.text, opacity: 0.4 },
     sheet: { backgroundColor: p.background, borderTopLeftRadius: radius.card, borderTopRightRadius: radius.card, padding: 16, paddingBottom: 28, maxHeight: '75%', gap: 8 },
-    sheetTitle: { fontSize: 17, fontWeight: '600', color: p.text, marginBottom: 4 },
+    sheetTitle: { fontSize: 17, fontWeight: '700', color: p.text, marginBottom: 4 },
     searchBoxContainer: { marginBottom: 6 },
-    searchBoxInput: {
-      backgroundColor: p.surface,
-      minHeight: touch.min,
-      borderWidth: 1,
-      borderColor: p.inputBorder,
-      borderRadius: radius.field,
-      paddingHorizontal: 12,
-      paddingVertical: 8,
-      fontSize: 15,
-      color: p.text,
-    },
+    searchBoxInput: { backgroundColor: p.surface, minHeight: touch.min, borderWidth: 1, borderColor: p.inputBorder, borderRadius: radius.field, paddingHorizontal: 12, paddingVertical: 8, fontSize: 15, color: p.text },
     emptySearchContainer: { paddingVertical: 20, alignItems: 'center' },
     emptySearchText: { fontSize: 14, color: p.muted },
     sheetRow: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: touch.min, paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: p.border },
