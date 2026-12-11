@@ -80,13 +80,21 @@ export function ChatView({ threadId = null, seq }: Props) {
     updateModel,
   } = useThread(isDraft ? null : threadId);
 
-  // Active thread model info
+  const thinkingStartedAt = useRef<number | null>(null);
+  useEffect(() => {
+    if (running && thinkingStartedAt.current === null) {
+      thinkingStartedAt.current = Date.now();
+    }
+    if (!running) {
+      thinkingStartedAt.current = null;
+    }
+  }, [running]);
+
   const activeEngine = engines.find((e) => e.id === (thread?.provider || 'claude'));
   const activeModelName = modelLabel(activeEngine, thread?.model ?? null);
   const activeEffortPart = thread?.effort ? thread.effort.charAt(0).toUpperCase() + thread.effort.slice(1) : null;
   const activeModelSubtitle = activeEffortPart ? `${activeModelName} · ${activeEffortPart}` : activeModelName;
 
-  // Draft mode model info
   const draftEngine = engines.find((e) => e.id === draftProvider);
   const draftModelName = modelLabel(draftEngine, draftModel);
   const draftEffortPart = draftEffort ? draftEffort.charAt(0).toUpperCase() + draftEffort.slice(1) : null;
@@ -189,11 +197,26 @@ export function ChatView({ threadId = null, seq }: Props) {
   };
 
   const waiting = isDraft ? [] : pendingApprovals(transcript.items);
+
+  const runningTools = transcript.items
+    .filter((item): item is Extract<typeof item, { kind: 'tool' }> => item.kind === 'tool' && item.state === 'running')
+    .map((item) => ({ name: item.name, summary: item.summary }));
+
   const rows: Row[] = isDraft
     ? []
-    : transcript.typing
-      ? [...transcript.items, { kind: 'typing', key: 'typing', text: transcript.typing }]
+    : running || transcript.typing
+      ? [
+          ...transcript.items,
+          {
+            kind: 'typing',
+            key: 'typing',
+            text: transcript.typing ?? '',
+            startedAt: thinkingStartedAt.current ?? Date.now(),
+            runningTools,
+          },
+        ]
       : transcript.items;
+
   const dividerKeys = findDateDividerItemKeys(rows);
 
   const targetIndex = targetKey ? rows.findIndex((row) => row.key === targetKey) : -1;
@@ -215,60 +238,27 @@ export function ChatView({ threadId = null, seq }: Props) {
       <Stack.Screen
         options={{
           headerLeft: () => (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Open menu"
-              testID="hamburger-menu-btn"
-              hitSlop={8}
-              style={styles.headerButton}
-              onPress={() => setSidebarOpen(true)}>
+            <Pressable accessibilityRole="button" accessibilityLabel="Open menu" testID="hamburger-menu-btn" hitSlop={8} style={styles.headerButton} onPress={() => setSidebarOpen(true)}>
               <Feather name="menu" size={22} color={theme.text} />
             </Pressable>
           ),
           headerTitle: () =>
             isDraft ? (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={`Selected model: ${draftModelSubtitle}. Tap to switch.`}
-                testID="draft-model-header-btn"
-                hitSlop={8}
-                style={styles.headerModelPill}
-                onPress={() => setModelPickerOpen(true)}>
-                <Text style={styles.headerTitleText} numberOfLines={1}>
-                  {draftModelSubtitle}
-                </Text>
+              <Pressable accessibilityRole="button" accessibilityLabel={`Selected model: ${draftModelSubtitle}. Tap to switch.`} testID="draft-model-header-btn" hitSlop={8} style={styles.headerModelPill} onPress={() => setModelPickerOpen(true)}>
+                <Text style={styles.headerTitleText} numberOfLines={1}>{draftModelSubtitle}</Text>
                 <Feather name="chevron-down" size={14} color={theme.muted} style={styles.headerChevron} />
               </Pressable>
             ) : (
-              <ConversationTitle
-                title={thread?.title || 'Conversation'}
-                agentId={thread?.agent_id ?? null}
-                agentName={agentName(agents, thread?.agent_id)}
-                subtitle={activeModelSubtitle}
-                onPress={() => setModelPickerOpen(true)}
-              />
+              <ConversationTitle title={thread?.title || 'Conversation'} agentId={thread?.agent_id ?? null} agentName={agentName(agents, thread?.agent_id)} subtitle={activeModelSubtitle} onPress={() => setModelPickerOpen(true)} />
             ),
           headerRight: () => (
             <View style={styles.headerRightContainer}>
               {!isDraft && (
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel="Files in this conversation"
-                  hitSlop={8}
-                  style={styles.headerRightItem}
-                  onPress={() => router.push({ pathname: '/files/[id]', params: { id: String(threadId) } })}>
-                  <Text maxFontSizeMultiplier={1.3} style={styles.headerActionText}>
-                    Files
-                  </Text>
+                <Pressable accessibilityRole="button" accessibilityLabel="Files in this conversation" hitSlop={8} style={styles.headerRightItem} onPress={() => router.push({ pathname: '/files/[id]', params: { id: String(threadId) } })}>
+                  <Text maxFontSizeMultiplier={1.3} style={styles.headerActionText}>Files</Text>
                 </Pressable>
               )}
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="New conversation"
-                testID="header-new-chat-btn"
-                hitSlop={8}
-                style={styles.headerRightItem}
-                onPress={() => router.navigate('/')}>
+              <Pressable accessibilityRole="button" accessibilityLabel="New conversation" testID="header-new-chat-btn" hitSlop={8} style={styles.headerRightItem} onPress={() => router.navigate('/')}>
                 <Feather name="edit-3" size={19} color={theme.accentText} />
               </Pressable>
             </View>
@@ -281,31 +271,20 @@ export function ChatView({ threadId = null, seq }: Props) {
       {!isDraft && BANNER[connection] ? <Text style={styles.banner}>{BANNER[connection]}</Text> : null}
 
       {!isDraft && !loaded ? (
-        <View style={styles.center}>
-          <ActivityIndicator />
-        </View>
+        <View style={styles.center}><ActivityIndicator /></View>
       ) : isDraft ? (
         <View style={styles.center}>
-          <View style={styles.welcomeIcon}>
-            <Feather name="message-square" size={32} color={theme.accentText} />
-          </View>
+          <View style={styles.welcomeIcon}><Feather name="message-square" size={32} color={theme.accentText} /></View>
           <Text style={styles.welcomeTitle}>{"What's on your mind?"}</Text>
           <Text style={styles.welcomeSubtitle}>Ask a question, brainstorm, or explore code</Text>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={`Model and reasoning: ${draftModelSubtitle}. Tap to change.`}
-            testID="welcome-model-pill"
-            style={({ pressed }) => [styles.welcomeModelPill, pressed && styles.welcomeModelPillPressed]}
-            onPress={() => setModelPickerOpen(true)}>
+          <Pressable accessibilityRole="button" accessibilityLabel={`Model and reasoning: ${draftModelSubtitle}. Tap to change.`} testID="welcome-model-pill" style={({ pressed }) => [styles.welcomeModelPill, pressed && styles.welcomeModelPillPressed]} onPress={() => setModelPickerOpen(true)}>
             <Feather name="cpu" size={15} color={theme.accentText} />
             <Text style={styles.welcomeModelPillText}>{draftModelSubtitle}</Text>
             <Feather name="chevron-down" size={13} color={theme.muted} />
           </Pressable>
         </View>
       ) : rows.length === 0 ? (
-        <View style={styles.center}>
-          <Text style={styles.empty}>Say something to start.</Text>
-        </View>
+        <View style={styles.center}><Text style={styles.empty}>Say something to start.</Text></View>
       ) : (
         <View style={styles.list}>
           <FlatList
@@ -313,9 +292,7 @@ export function ChatView({ threadId = null, seq }: Props) {
             testID="conversation-list"
             style={styles.list}
             keyboardShouldPersistTaps="handled"
-            onLayout={() => {
-              if (stuckToEnd.current) list.current?.scrollToEnd({ animated: false });
-            }}
+            onLayout={() => { if (stuckToEnd.current) list.current?.scrollToEnd({ animated: false }); }}
             data={rows}
             keyExtractor={(row) => row.key}
             renderItem={({ item }) => {
@@ -324,13 +301,7 @@ export function ChatView({ threadId = null, seq }: Props) {
               return (
                 <View style={item.key === targetKey ? styles.target : undefined}>
                   {dividerLabel ? <DateDivider label={dividerLabel} /> : null}
-                  <TranscriptRow
-                    row={item}
-                    attachmentSource={attachmentSource}
-                    reaction={reactions[item.key] ?? null}
-                    onReact={canReply ? (r) => void handleReact(item.key, r) : undefined}
-                    disabled={running || sendingReaction}
-                  />
+                  <TranscriptRow row={item} attachmentSource={attachmentSource} reaction={reactions[item.key] ?? null} onReact={canReply ? (r) => void handleReact(item.key, r) : undefined} disabled={running || sendingReaction} />
                 </View>
               );
             }}
@@ -345,62 +316,25 @@ export function ChatView({ threadId = null, seq }: Props) {
               setAway(!stuckToEnd.current);
             }}
             scrollEventThrottle={100}
-            onContentSizeChange={() => {
-              if (stuckToEnd.current) list.current?.scrollToEnd({ animated: true });
-            }}
+            onContentSizeChange={() => { if (stuckToEnd.current) list.current?.scrollToEnd({ animated: true }); }}
           />
           {away ? (
-            <JumpToLatest
-              onPress={() => {
-                stuckToEnd.current = true;
-                setAway(false);
-                list.current?.scrollToEnd({ animated: true });
-              }}
-            />
+            <JumpToLatest onPress={() => { stuckToEnd.current = true; setAway(false); list.current?.scrollToEnd({ animated: true }); }} />
           ) : null}
         </View>
       )}
 
-      {error ? (
-        <Text style={styles.error} accessibilityRole="alert">
-          {error}
-        </Text>
-      ) : null}
+      {error ? <Text style={styles.error} accessibilityRole="alert">{error}</Text> : null}
 
       {waiting.length > 0 ? (
-        <ApprovalCard
-          key={waiting[0].approvalId}
-          item={waiting[0]}
-          waiting={waiting.length}
-          onAnswer={(decision) => answerApproval(waiting[0].approvalId, decision)}
-        />
+        <ApprovalCard key={waiting[0].approvalId} item={waiting[0]} waiting={waiting.length} onAnswer={(decision) => answerApproval(waiting[0].approvalId, decision)} />
       ) : null}
 
-      <Composer
-        running={running || starting}
-        onSend={handleSend}
-        onStop={isDraft ? async () => {} : stop}
-        onAttach={handleAttach}
-      />
+      <Composer running={running || starting} onSend={handleSend} onStop={isDraft ? async () => {} : stop} onAttach={handleAttach} />
 
-      <MobileSidebar
-        visible={sidebarOpen}
-        onClose={() => setSidebarOpen(false)}
-        activeThreadId={threadId}
-        onNewChat={() => router.navigate('/')}
-        onSelectThread={(id) => router.push({ pathname: '/thread/[id]', params: { id: String(id) } })}
-      />
+      <MobileSidebar visible={sidebarOpen} onClose={() => setSidebarOpen(false)} activeThreadId={threadId} onNewChat={() => router.navigate('/')} onSelectThread={(id) => router.push({ pathname: '/thread/[id]', params: { id: String(id) } })} />
 
-      <ModelEffortModal
-        visible={modelPickerOpen}
-        onClose={() => setModelPickerOpen(false)}
-        engines={engines}
-        currentProvider={isDraft ? draftProvider : (thread?.provider || 'claude')}
-        currentModel={isDraft ? draftModel : (thread?.model ?? null)}
-        currentEffort={isDraft ? draftEffort : (thread?.effort ?? null)}
-        isDraft={isDraft}
-        onSelect={handleModelSelect}
-      />
+      <ModelEffortModal visible={modelPickerOpen} onClose={() => setModelPickerOpen(false)} engines={engines} currentProvider={isDraft ? draftProvider : thread?.provider || 'claude'} currentModel={isDraft ? draftModel : (thread?.model ?? null)} currentEffort={isDraft ? draftEffort : (thread?.effort ?? null)} isDraft={isDraft} onSelect={handleModelSelect} />
     </KeyboardScreen>
   );
 }
@@ -414,85 +348,17 @@ const createStyles = (p: Palette) =>
     empty: { fontSize: 16, color: p.muted },
     banner: { textAlign: 'center', paddingVertical: 4, backgroundColor: p.warnBackground, color: p.warnText, fontSize: 13 },
     error: { color: p.danger, paddingHorizontal: 12, paddingVertical: 6, fontSize: 14 },
-    headerButton: {
-      minHeight: touch.min,
-      minWidth: touch.min,
-      justifyContent: 'center',
-      alignItems: 'flex-start',
-    },
-    headerModelPill: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: 6,
-      minHeight: touch.min,
-      justifyContent: 'center',
-      maxWidth: 220,
-    },
-    headerChevron: {
-      marginTop: 1,
-    },
-    headerTitleText: {
-      fontSize: 17,
-      fontWeight: '600',
-      color: p.text,
-    },
-    headerRightContainer: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: 12,
-    },
-    headerRightItem: {
-      minHeight: touch.min,
-      minWidth: 36,
-      justifyContent: 'center',
-      alignItems: 'center',
-    },
-    headerActionText: {
-      color: p.accentText,
-      fontWeight: '500',
-      fontSize: 16,
-    },
-    welcomeIcon: {
-      width: 64,
-      height: 64,
-      borderRadius: radius.round,
-      backgroundColor: p.surface,
-      alignItems: 'center',
-      justifyContent: 'center',
-      marginBottom: 16,
-    },
-    welcomeTitle: {
-      fontSize: 20,
-      fontWeight: '700',
-      color: p.text,
-      marginBottom: 8,
-      textAlign: 'center',
-    },
-    welcomeSubtitle: {
-      fontSize: 14,
-      color: p.muted,
-      textAlign: 'center',
-      lineHeight: 20,
-    },
-    welcomeModelPill: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: 8,
-      backgroundColor: p.surfaceStrong,
-      borderColor: p.border,
-      borderWidth: 1,
-      paddingHorizontal: 16,
-      paddingVertical: 10,
-      borderRadius: radius.round,
-      marginTop: 20,
-      minHeight: touch.min,
-    },
-    welcomeModelPillPressed: {
-      opacity: 0.8,
-    },
-    welcomeModelPillText: {
-      fontSize: 14,
-      fontWeight: '500',
-      color: p.text,
-    },
+    headerButton: { minHeight: touch.min, minWidth: touch.min, justifyContent: 'center', alignItems: 'flex-start' },
+    headerModelPill: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: touch.min, justifyContent: 'center', maxWidth: 220 },
+    headerChevron: { marginTop: 1 },
+    headerTitleText: { fontSize: 17, fontWeight: '600', color: p.text },
+    headerRightContainer: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+    headerRightItem: { minHeight: touch.min, minWidth: 36, justifyContent: 'center', alignItems: 'center' },
+    headerActionText: { color: p.accentText, fontWeight: '600', fontSize: 16 },
+    welcomeIcon: { width: 64, height: 64, borderRadius: radius.round, backgroundColor: p.surface, alignItems: 'center', justifyContent: 'center', marginBottom: 16 },
+    welcomeTitle: { fontSize: 20, fontWeight: '700', color: p.text, marginBottom: 8, textAlign: 'center' },
+    welcomeSubtitle: { fontSize: 15, color: p.muted, textAlign: 'center', lineHeight: 21 },
+    welcomeModelPill: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: p.surfaceStrong, borderColor: p.border, borderWidth: 1, paddingHorizontal: 16, paddingVertical: 10, borderRadius: radius.round, marginTop: 20, minHeight: touch.min },
+    welcomeModelPillPressed: { opacity: 0.8 },
+    welcomeModelPillText: { fontSize: 15, fontWeight: '600', color: p.text },
   });
